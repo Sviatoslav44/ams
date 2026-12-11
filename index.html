@@ -3,372 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Альфред — офис агентов</title>
-<meta name="claude:search" content="Интерактивная демонстрация мультиагентной системы: ночной офис, где главный агент раздаёт задачу четырём помощникам и они пересылают друг другу результаты. Нажатием кнопки запускается сценарий, по линиям летят пакеты, лента показывает переписку агентов, в конце появляется готовый результат с кнопкой подтверждения. Похоже на мини-приложение Telegram или схему диспетчерской.">
+<title>Альфред</title>
+<meta name="claude:search" content="Демонстрация мультиагентной системы в виде приборной панели: главный агент в центре, четыре помощника вокруг, по линиям бегут точки-задачи. Нажатие запускает сценарий, в конце появляется готовый результат с кнопкой отправки. Минималистичный стиль с точечным шрифтом, светлый фон и красный акцент, похоже на мини-приложение Telegram.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: как страница продукта Apple — тихо, дорого, точно
-   IDEA: живой офис агентов под стеклом; когда идёт задача — переливающееся свечение, как у Apple Intelligence
-   PICTURE: схема из стеклянных сфер вокруг Альфреда, по линиям летят светящиеся пакеты
-   COLOUR and TYPE: чёрный, стекло, белый текст; у каждого агента свой системный цвет; Inter Tight + Inter
-   LAYOUT: крупный заголовок по центру, под ним задача, схема и лента; на телефоне всё в одну колонку */
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-:root{color-scheme:dark;--bg:#000;--glass:rgba(255,255,255,.045);--bd:rgba(255,255,255,.09);--ink:#f5f5f7;--mut:#86868b;--sky:#0a84ff;--ok:#30d158;--ai:conic-gradient(from var(--a),#0a84ff,#5e5ce6,#bf5af2,#ff375f,#ff9f0a,#30d5c8,#0a84ff)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
-body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(38% 30% at 25% 18%,#0a84ff2e,transparent 70%),radial-gradient(32% 28% at 80% 30%,#bf5af222,transparent 70%),radial-gradient(40% 30% at 55% 95%,#ff375f14,transparent 70%);animation:drift 30s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(3%,-2%) scale(1.05)}}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;margin:0;line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;letter-spacing:inherit}
-button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:14px}
-.gl{background:var(--glass);border:1px solid var(--bd);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%)}
-.app{max-width:1320px;margin:0 auto;padding:22px max(3vw,14px) 110px}
-header.top{display:flex;align-items:center;gap:10px;margin-bottom:clamp(26px,5vw,54px)}
-.logo{width:30px;height:30px;border-radius:9px;background:var(--ai);display:grid;place-items:center;animation:rot 8s linear infinite}
-.logo svg{width:17px;height:17px}
-@keyframes rot{to{--a:360deg}}
-.brand{font:600 17px "Inter Tight";letter-spacing:-.02em}
-.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:7px 13px;border-radius:99px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #30d15899;animation:ping 2s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 8px #30d15800}}
-.hero{text-align:center;margin-bottom:clamp(26px,4vw,44px)}
-.hero h1{font-size:clamp(38px,6.4vw,76px);background:linear-gradient(180deg,#fff 30%,#a1a1a6);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
-.hero p{font-size:clamp(17px,2vw,21px);color:var(--mut);max-width:620px;margin:14px auto 0;line-height:1.4;font-weight:500}
-.view{display:none}.view.on{display:block;animation:fade .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes fade{from{opacity:0;transform:translateY(14px)}}
-.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;border-radius:26px;padding:18px 20px;margin-bottom:14px}
-.task small{color:var(--mut);font-size:13px;font-weight:500}
-.task h2{font-size:clamp(17px,2vw,21px);margin-top:3px;letter-spacing:-.022em;font-weight:600}
-.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.go{min-height:48px;padding:0 24px;border-radius:99px;background:#f5f5f7;color:#000;font-weight:600;font-size:16px;transition:transform .2s,opacity .2s,box-shadow .3s;box-shadow:0 0 0 0 transparent}
-.go:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,255,255,.25)}.go:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
-.seg{display:flex;padding:3px;border-radius:99px;background:rgba(255,255,255,.07)}
-.ghost{min-height:42px;padding:0 15px;border-radius:99px;color:var(--mut);font-size:14px;font-weight:500;transition:background .25s,color .25s}
-.ghost.sel{color:var(--ink);background:rgba(255,255,255,.14)}
-.ghost.wide{border:1px solid var(--bd);min-height:50px}
-.steps{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
-.st{flex:1 1 110px;font-size:12.5px;font-weight:500;color:var(--mut);padding:9px 11px 10px;border-radius:12px;background:rgba(255,255,255,.04);position:relative;overflow:hidden;transition:color .3s}
-.st::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--ai);transition:width .6s ease;animation:rot 3s linear infinite}
-.st.run{color:var(--ink)}.st.run::after{width:60%}
-.st.ok{color:var(--ink)}.st.ok::after{width:100%;background:var(--ok)}
-.stn{display:none;grid-column:1/-1;font-size:13px;color:var(--mut);margin-top:-6px}.clock{font:600 16px "Inter Tight";font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
-.office{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px}
-.wrap{position:relative;border-radius:30px}
-.wrap::before{content:"";position:absolute;inset:-2px;border-radius:32px;background:var(--ai);opacity:0;transition:opacity .8s;animation:rot 4s linear infinite;filter:blur(1px)}
-.wrap::after{content:"";position:absolute;inset:-14px;border-radius:44px;background:var(--ai);opacity:0;transition:opacity .8s;animation:rot 4s linear infinite;filter:blur(36px);z-index:-1}
-.wrap.running::before{opacity:1}.wrap.running::after{opacity:.45}
-.stage{position:relative;height:clamp(460px,64vh,640px);border-radius:30px;background:radial-gradient(55% 55% at 50% 47%,#1c1c2e,#0a0a0f 75%);overflow:hidden;border:1px solid var(--bd)}
+/* VOICE: прибор, а не презентация — тихо, точно, почти без слов
+   IDEA: пульт офиса; агенты — модули, задачи — бегущие точки
+   PICTURE: схема модулей на точечной сетке, одна красная точка летит по проводу
+   COLOUR and TYPE: светло-серый, чёрный, один красный #ff3b1f; Doto (точечный дисплей) + Geist
+   LAYOUT: одна колонка как устройство: шапка, схема, строка события, табло и кнопка */
+:root{color-scheme:light;--bg:#e8e8e4;--card:#f6f6f3;--ink:#0d0d0d;--mut:#8b8b86;--hair:#0d0d0d1f;--red:#ff3b1f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.dm{font-family:Doto,monospace;font-weight:900;letter-spacing:.02em}
+.app{max-width:520px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}
+.logo{font-size:30px;line-height:1}
+.tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--mut)}
+.rd{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.blink{animation:blink 1.2s steps(2) infinite}@keyframes blink{50%{opacity:.15}}
+.stage{position:relative;height:clamp(380px,62vh,470px);background:var(--card);border-radius:28px;overflow:hidden;
+ background-image:radial-gradient(circle,#0d0d0d26 1px,transparent 1.2px);background-size:16px 16px;background-position:8px 8px}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
-.ed{stroke:rgba(255,255,255,.12);stroke-width:1.2;transition:stroke .3s}
-.ed.on{stroke:var(--c);stroke-width:2.2;stroke-dasharray:6 7;animation:flow .5s linear infinite;filter:drop-shadow(0 0 5px var(--c))}
-@keyframes flow{to{stroke-dashoffset:-13}}
-.nd{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;opacity:0;animation:pop .9s cubic-bezier(.2,1.3,.35,1) forwards;animation-delay:var(--d)}
-@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.5);filter:blur(8px)}to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}
-.av{--s:64px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;position:relative;color:#fff;
- background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.55),transparent 38%),radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--c) 90%,#fff 10%),color-mix(in srgb,var(--c) 55%,#000) 75%);
- box-shadow:inset 0 -6px 14px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.6),0 14px 34px color-mix(in srgb,var(--c) 30%,transparent);transition:transform .4s cubic-bezier(.2,1.4,.4,1),box-shadow .4s}
-.av svg{position:absolute;inset:0;margin:auto;width:44%;height:44%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.big .av{--s:96px}
-.big .av::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--ai);z-index:-1;filter:blur(10px);opacity:.55;animation:rot 6s linear infinite}
-.av::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from var(--a),transparent 0 50%,var(--c) 90%,transparent);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);opacity:0;transition:opacity .3s}
-.work .av{transform:scale(1.08);box-shadow:inset 0 -6px 14px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.6),0 0 50px color-mix(in srgb,var(--c) 65%,transparent)}
-.work .av::before{opacity:1;animation:rot 1s linear infinite}
-.hit .av{animation:hit .55s cubic-bezier(.2,1.4,.4,1)}
-@keyframes hit{40%{transform:scale(1.16)}}
-.av i{position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 3px #0a0a0f}
-.av i::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
-.done .av i{transform:scale(1)}
-.nm{position:absolute;top:calc(100% + 10px);text-align:center;white-space:nowrap}
-.nm b{display:block;font:600 14px "Inter Tight";letter-spacing:-.01em}
-.nm span{display:block;font-size:12px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
-.work .nm span{color:color-mix(in srgb,var(--c) 70%,#fff)}
-.mem .av,.mem .av::before{border-radius:17px}.mem .av{--s:50px}
-.pk{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(20,20,28,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--c) 55%,transparent);will-change:transform}
-.pk::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 3px #fff}
-.hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:var(--mut)}
-.feed{border-radius:30px;display:flex;flex-direction:column;height:clamp(460px,64vh,640px)}
-.feed h3{font-size:17px;letter-spacing:-.02em;padding:18px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
-.feed h3 small{font:500 12px Inter;color:var(--mut);letter-spacing:0}
-.log{flex:1;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 18px)}
-.empty{margin:auto;text-align:center;color:var(--mut);font-size:14px;max-width:230px}
-.msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;animation:slide .55s cubic-bezier(.2,1.2,.3,1);transform-origin:left bottom}
-@keyframes slide{from{opacity:0;transform:translateY(14px) scale(.96)}}
-.mi.av{--s:30px}.mi.av::before{display:none}.mi svg{width:50%}
-.mb{background:rgba(255,255,255,.07);border-radius:6px 18px 18px 18px;padding:9px 12px;font-size:14px;line-height:1.45}
-.mb .h{font-size:12px;color:var(--mut);margin-bottom:2px;font-weight:500}.mb .h b{color:color-mix(in srgb,var(--c) 75%,#fff);font-weight:600}
-.mb em{font-style:normal;font-weight:600;color:#fff}
-.voice{display:flex;align-items:center;gap:3px;height:24px;margin:4px 0}
-.voice s{width:3px;border-radius:2px;background:#fff;opacity:.85;animation:wave 1.1s ease-in-out infinite;animation-delay:calc(var(--i)*-.11s)}
-@keyframes wave{50%{transform:scaleY(.35)}}
-.typing{padding:8px 20px 16px;font-size:13px;color:var(--mut);min-height:40px;display:flex;align-items:center;gap:8px}
-.tdots{display:inline-flex;gap:3px}.tdots s{width:5px;height:5px;border-radius:50%;background:var(--mut);animation:bob 1s infinite;animation-delay:calc(var(--i)*.15s)}
-@keyframes bob{40%{transform:translateY(-4px);background:#fff}}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s;z-index:20}
+.ed{stroke:#0d0d0d33;stroke-width:1;transition:stroke .25s}
+.ed.on{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 5;animation:flow .4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-7}}
+.nd{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:7px;opacity:0;animation:in .6s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:var(--d)}
+@keyframes in{from{opacity:0;transform:translate(-50%,-40%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.md{--s:58px;width:var(--s);height:var(--s);border-radius:16px;background:#fff;display:grid;place-items:center;position:relative;
+ box-shadow:0 0 0 1px var(--hair),0 6px 14px -8px #0003;transition:background .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.md svg{width:42%;height:42%;stroke:var(--ink);transition:stroke .25s}
+.md .dm{font-size:19px}
+.big .md{--s:80px;border-radius:22px;background:var(--ink)}.big .md svg{stroke:#fff}
+.work .md{background:var(--ink);transform:scale(1.06)}.work .md svg{stroke:#fff}.work .md .dm{color:#fff}
+.big.work .md{background:var(--red)}
+.md b{position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--red);opacity:0}
+.work .md b{opacity:1;animation:blink .7s steps(2) infinite}
+.done .md b{opacity:1;background:var(--ink);animation:none}.big.done .md b{background:#fff}
+.hit .md{animation:hit .4s cubic-bezier(.2,1.6,.4,1)}@keyframes hit{40%{transform:scale(1.12)}}
+.nm{font-size:12px;font-weight:600;text-align:center;line-height:1.2;white-space:nowrap}
+.nm span{display:block;font-weight:400;color:var(--mut);font-size:11.5px;transition:color .2s}
+.work .nm span{color:var(--red)}
+.pk{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--red);z-index:4;pointer-events:none;box-shadow:0 0 0 4px #ff3b1f26}
+.tr{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--red);z-index:3;pointer-events:none;animation:fadeout .5s forwards}
+@keyframes fadeout{to{opacity:0;transform:scale(.3)}}
+.ev{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;background:var(--card);border-radius:18px;font-size:14.5px;font-weight:500;overflow:hidden}
+.ev .dm{font-size:13px;color:var(--mut);flex:none}
+.ev p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:up .35s cubic-bezier(.2,.9,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.ev p i{font-style:normal;color:var(--mut)}
+.panel{background:var(--ink);color:#fff;border-radius:28px;padding:18px 18px 16px;display:grid;gap:16px}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.clock{font-size:clamp(46px,14vw,64px);line-height:.85}
+.side{display:grid;justify-items:end;gap:10px}
+.sp{font-size:12px;font-weight:600;color:#fff9;border:1px solid #ffffff33;border-radius:99px;padding:6px 11px;min-height:30px}
+.sp.on{background:#fff;color:var(--ink)}
+.cnt{font-size:12px;color:#fff9}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.seg{height:6px;border-radius:2px;background:#ffffff1f;position:relative;overflow:hidden}
+.seg.run::after{content:"";position:absolute;inset:0;background:var(--red);animation:blink .6s steps(2) infinite}
+.seg.ok{background:#fff}
+.go{height:58px;border-radius:18px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,background .2s}
+.go:active{transform:scale(.98)}
+.go.busy{background:#ffffff14;color:#fff;cursor:default}
+.scrim{position:fixed;inset:0;background:#0d0d0d55;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);max-height:90vh;overflow-y:auto;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.16,1.12,.3,1);z-index:21;background:rgba(28,28,32,.82);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--bd);border-bottom:0;border-radius:32px 32px 0 0;padding:10px 22px 28px;box-shadow:0 -30px 80px #000c}
+.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);transition:transform .5s cubic-bezier(.2,1,.25,1);z-index:21;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 .sheet.on{transform:translate(-50%,0)}
-.grab{width:38px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 18px}
-.sheet h2{font-size:30px;margin-bottom:6px}
-.sheet p{color:var(--mut);margin:0 0 14px;font-size:15px}
-.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
-.kpi div{background:rgba(255,255,255,.06);border-radius:18px;padding:14px}
-.kpi b{display:block;font:700 clamp(22px,5vw,30px) "Inter Tight";letter-spacing:-.03em;white-space:nowrap}.kpi span{font-size:12.5px;color:var(--mut)}
-.files{display:grid;gap:8px;margin:6px 0 18px}
-.file{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;background:rgba(255,255,255,.05);border-radius:18px;padding:10px 12px;opacity:0;animation:fin .6s cubic-bezier(.2,1.2,.3,1) forwards;animation-delay:var(--d)}
-@keyframes fin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.file .av{--s:42px;border-radius:12px}.file .av::before{display:none}
-.file b{font-weight:600;font-size:15px;display:block}.file span{font-size:13px;color:var(--mut)}
-.acts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
-.acts .go{min-height:52px;width:100%}.acts .ghost{width:100%}
-.note{font-size:12px;color:var(--mut);margin-top:14px;text-align:center}
-.sent{display:none;text-align:center;padding:22px 0 6px}.sent.on{display:block;animation:fade .5s}
-.sent .big{width:80px;height:80px;margin:0 auto 14px;border-radius:50%;background:var(--ok);display:grid;place-items:center;animation:pop2 .7s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 50px #30d15866}
-@keyframes pop2{from{transform:scale(0)}}
-.sent .big::after{content:"";width:26px;height:13px;border:4px solid #fff;border-top:0;border-right:0;transform:translateY(-3px) rotate(-45deg)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
-.card{border-radius:28px;padding:22px;display:grid;gap:12px;align-content:start;transition:transform .4s cubic-bezier(.2,1.3,.4,1),border-color .3s;cursor:pointer}
-.card:hover{transform:translateY(-4px) scale(1.01);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
-.card .row{display:flex;gap:14px;align-items:center}
-.card .av{--s:52px}
-.card h3{font-size:22px}.card small{color:var(--mut);font-size:14px}
-.card ul{margin:0;padding-left:18px;color:#d2d2d7;font-size:15px;line-height:1.6}
-.card .rule{font-size:13.5px;color:color-mix(in srgb,var(--c) 70%,#fff);border-top:1px solid var(--bd);padding-top:12px}
-.sec{margin:0 0 10px;font-size:clamp(30px,4.4vw,52px);text-align:center}
-.lead{color:var(--mut);max-width:620px;margin:0 auto 28px;text-align:center;font-size:clamp(16px,1.8vw,19px);font-weight:500}
-.sec2{margin-top:56px}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
-.rules div{padding:18px;border-radius:22px;font-size:14.5px;color:#d2d2d7}
-.rules b{display:block;font:600 17px "Inter Tight";color:#fff;margin-bottom:4px;letter-spacing:-.02em}
-nav.tabs{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:99px;z-index:10;background:rgba(40,40,46,.55)}
-nav.tabs button{min-height:44px;padding:0 24px;border-radius:99px;color:#c7c7cc;font-weight:600;font-size:15px;transition:background .35s,color .35s}
-nav.tabs button.on{background:rgba(255,255,255,.95);color:#000}
-@media(max-width:900px){.office{grid-template-columns:minmax(0,1fr)}.feed{height:380px}}
-@media(max-width:600px){
- .task{grid-template-columns:minmax(0,1fr);padding:16px}.ctl{justify-content:space-between}.ctl .go{order:-1;flex:1 1 100%}
- .steps{gap:4px}.st{flex:1;height:4px;padding:0;font-size:0;border-radius:4px}.stn{display:block!important}
- .stage{height:480px}.av{--s:52px}.big .av{--s:76px}.mem .av{--s:42px}
- .nm b{font-size:13px}.nm span{font-size:11px;max-width:100px}.st{flex-basis:30%;font-size:12px}
- .pk{font-size:11px}.live{display:none}.hint{display:none}}
+.grab{width:36px;height:4px;border-radius:4px;background:#0d0d0d30;margin:0 auto 18px}
+.sheet h2{font:900 40px/1 Doto,monospace;margin:4px 4px 16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.stats div{background:var(--card);border-radius:18px;padding:14px 12px 12px}
+.stats b{display:block;font:900 30px/1 Doto,monospace}.stats span{font-size:12px;color:var(--mut)}
+.items{display:grid;gap:6px;margin-bottom:14px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px;opacity:0;animation:slide .45s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:var(--d)}
+@keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.it .md{--s:40px;border-radius:12px;box-shadow:0 0 0 1px var(--hair)}
+.it b{font-weight:600;flex:1}.it span{color:var(--mut);font-size:13.5px;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1.6fr 1fr;gap:6px}
+.btn{height:56px;border-radius:18px;font-weight:600;font-size:16px}
+.btn.k{background:var(--ink);color:#fff}.btn.o{box-shadow:inset 0 0 0 1px #0d0d0d33}
+.sent{display:none;justify-items:center;gap:14px;padding:26px 0 10px}.sent.on{display:grid}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}}
+.ok::after{content:"";width:28px;height:14px;border:4px solid #fff;border-top:0;border-right:0;transform:translateY(-4px) rotate(-45deg)}
+.ag{display:flex;gap:14px;align-items:center;margin:0 4px 16px}
+.ag .md{--s:64px}.ag h3{margin:0;font:600 22px Geist}.ag p{margin:2px 0 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chips span{background:var(--card);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:500}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media(max-width:380px){.md{--s:50px}.big .md{--s:70px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="app">
- <header class="top">
-  <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg></div>
-  <span class="brand">Альфред</span>
-  <div class="live gl"><span class="dot"></span>5 агентов на связи</div>
- </header>
-
- <section class="view on" id="v-office">
-  <div class="hero"><h1>Целый офис.<br>В одном чате.</h1><p>Ты пишешь Альфреду одно сообщение. Команда ИИ-агентов делает работу и приносит результат на одну кнопку.</p></div>
-  <div class="task gl">
-   <div><small>Задача · из Telegram, голосовое</small><h2>Заявка с сайта: кафе Lumière хочет бота для бронирований — подготовить всё к созвону</h2></div>
-   <div class="ctl">
-    <span class="clock" id="clock">0:00</span>
-    <div class="seg"><button class="ghost sel" data-sp="1">×1</button><button class="ghost" data-sp="2">×2</button></div>
-    <button class="go" id="run">Запустить задачу</button>
-   </div>
-   <div class="steps" id="steps"></div><div class="stn" id="stn">5 шагов · от голосового до готового КП</div>
+<main class="app">
+ <div class="top"><span class="logo dm">ALFRED</span><span class="tag"><span class="rd blink"></span>демо</span></div>
+ <div class="stage" id="stage"><svg id="wires" aria-hidden="true"></svg></div>
+ <div class="ev" id="ev"><span class="dm">--:--</span><p><i>Заявка: кафе Lumière, бот для броней</i></p></div>
+ <div class="panel">
+  <div class="row">
+   <span class="clock dm" id="clock">00:00</span>
+   <div class="side"><button class="sp" id="sp">×1</button><span class="cnt" id="cnt">0 действий</span></div>
   </div>
-  <div class="office">
-   <div class="wrap" id="wrap"><div class="stage" id="stage"><svg id="wires" aria-hidden="true"></svg><div class="hint">Нажми на агента — откроется его карточка</div></div></div>
-   <div class="feed gl">
-    <h3>Переписка агентов <small id="cnt">0 действий</small></h3>
-    <div class="log" id="log"><div class="empty">Запусти задачу — здесь появится, кто кому что передаёт</div></div>
-    <div class="typing" id="typing"></div>
-   </div>
-  </div>
- </section>
-
- <section class="view" id="v-agents">
-  <h2 class="sec">Команда Альфреда</h2>
-  <p class="lead">Ты говоришь только с Альфредом. Он сам решает, кого подключить, собирает результат и приносит тебе на одну кнопку.</p>
-  <div class="cards" id="cards"></div>
-  <h2 class="sec sec2">Правила, которые не обойти</h2><p class="lead">Агенты работают сами, но последнее слово всегда за тобой.</p>
-  <div class="rules">
-   <div class="gl"><b>Наружу — только по кнопке</b>Письмо, сообщение, счёт клиенту уходят после твоего «Отправить».</div>
-   <div class="gl"><b>Деньги не трогает</b>Готовит корзины и счета, но платишь и подтверждаешь всегда ты.</div>
-   <div class="gl"><b>Секреты не хранит</b>Пароли, коды и номера карт маскируются и не попадают в память.</div>
-   <div class="gl"><b>Кнопка /стоп</b>Одна команда останавливает всех агентов и очередь задач.</div>
-  </div>
- </section>
-</div>
-
-<nav class="tabs gl"><button class="on" data-v="office">Офис</button><button data-v="agents">Агенты</button></nav>
-
+  <div class="segs" id="segs"></div>
+  <button class="go" id="run">Запустить</button>
+ </div>
+</main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sbody"></div></div>
-<canvas class="confetti" id="conf"></canvas>
-
+<canvas class="fx" id="fx"></canvas>
 <script>
 {
-const P='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
-const I={owner:P+'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
- alfred:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 7.1L21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.9z"/></svg>',
- scout:P+'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
- maestro:P+'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
- sid:P+'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>',
- lucius:P+'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
- mem:P+'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'};
-const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData!==undefined?Telegram.WebApp:null;
-const hap=t=>{try{if(tg&&tg.HapticFeedback){t==='ok'?tg.HapticFeedback.notificationOccurred('success'):tg.HapticFeedback.impactOccurred(t||'light')}}catch(e){}};
-if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#000000');tg.setBackgroundColor('#000000');tg.setBottomBarColor&&tg.setBottomBarColor('#000000');tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}}
+const S='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+const I={
+ alfred:S+'<path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>',
+ scout:S+'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
+ maestro:S+'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>',
+ sid:S+'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',
+ lucius:S+'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ mem:S+'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'};
 const A={
- owner:{n:'Ты',l:'Т',c:'#636366',x:50,y:10,s:'владелец'},
- alfred:{n:'Альфред',l:'A',c:'#0a84ff',x:50,y:47,s:'на связи',big:1,role:'Главный агент',
-  does:['Принимает задачу голосом или текстом','Решает, кого подключить, и следит за сроками','Ведёт календарь, почту, напоминания','Утром и вечером — короткий отчёт'],rule:'Сам делает мелочи; всё наружу — через твою кнопку'},
- scout:{n:'Скаут',l:'S',c:'#30d5c8',x:15,y:29,s:'ждёт',role:'Разведка и исследования',
-  does:['Ищет в интернете, читает сайты и отзывы','Сравнивает конкурентов и цены','Длинные исследования за минуты','Помогает любому агенту напрямую'],rule:'Личные данные клиентов в запросы не попадают'},
- maestro:{n:'Маэстро',l:'M',c:'#ff9f0a',x:85,y:29,s:'ждёт',role:'Клиенты, проекты, продажи',
-  does:['Ведёт заявки и переписку с клиентами','Пишет КП, сметы и счета','Следит за сайтами и серверами','Сводки партнёрам по проектам'],rule:'Счёт клиенту — только после «Отправить»'},
- sid:{n:'Сид',l:'S',c:'#ff375f',x:82,y:79,s:'ждёт',role:'Разработка',
-  does:['Пишет код по задаче, с тестами','Собирает прототипы и превью','Проверяет CI и чинит сборки','Открывает PR, но не сливает сам'],rule:'Превью видишь только ты'},
- lucius:{n:'Люциус',l:'L',c:'#30d158',x:18,y:79,s:'ждёт',role:'Контроль качества и улучшения',
-  does:['Проверяет результат перед тобой','Ловит ошибки и дописывает пропущенное','Учит систему на твоих правках','По ночам улучшает навыки агентов'],rule:'Каждое изменение можно откатить одной кнопкой'},
- mem:{n:'Память',l:'◆',c:'#8e8e93',x:50,y:88,s:'Obsidian',mem:1}
+ owner:{n:'Ты',x:50,y:11,s:'',txt:'ТЫ'},
+ alfred:{n:'Альфред',x:50,y:47,s:'на связи',big:1,role:'Главный',tags:['Задачи','Календарь','Почта','Отчёты']},
+ scout:{n:'Скаут',x:17,y:30,s:'ждёт',role:'Разведка',tags:['Поиск','Конкуренты','Исследования']},
+ maestro:{n:'Маэстро',x:83,y:30,s:'ждёт',role:'Клиенты',tags:['КП','Сметы','Счета','Сайты']},
+ sid:{n:'Сид',x:80,y:76,s:'ждёт',role:'Код',tags:['Прототипы','Тесты','PR']},
+ lucius:{n:'Люциус',x:20,y:76,s:'ждёт',role:'Качество',tags:['Проверка','Обучение','Откат']},
+ mem:{n:'Память',x:50,y:84,s:'',role:'Obsidian',tags:['Клиенты','Проекты','Уроки']}
 };
 const E=[['owner','alfred'],['alfred','scout'],['alfred','maestro'],['alfred','sid'],['alfred','lucius'],['alfred','mem'],['scout','maestro'],['lucius','mem']];
-const STEPS=['Разбор','Разведка','КП и прототип','Проверка','Тебе на кнопку'];
-const $=s=>document.querySelector(s),stage=$('#stage'),wires=$('#wires'),log=$('#log');
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s),stage=$('#stage');
+const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData!==undefined?Telegram.WebApp:null;
+const hap=t=>{try{tg&&tg.HapticFeedback&&(t==='ok'?tg.HapticFeedback.notificationOccurred('success'):tg.HapticFeedback.impactOccurred(t||'light'))}catch(e){}};
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#e8e8e4');tg.setBackgroundColor('#e8e8e4');tg.setBottomBarColor&&tg.setBottomBarColor('#e8e8e4');tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}}
 let speed=1,run=0,acts=0,t0=0,tick=null;
 
-wires.innerHTML=E.map(([a,b])=>`<line class="ed" id="e-${a}-${b}" x1="${A[a].x}%" y1="${A[a].y}%" x2="${A[b].x}%" y2="${A[b].y}%"/>`).join('');
+$('#wires').innerHTML=E.map(([a,b])=>`<line class="ed" id="e-${a}-${b}" x1="${A[a].x}%" y1="${A[a].y}%" x2="${A[b].x}%" y2="${A[b].y}%"/>`).join('');
 Object.entries(A).forEach(([k,v],i)=>{
- const d=document.createElement('div');
- d.className='nd'+(v.big?' big':'')+(v.mem?' mem':'');d.id='n-'+k;
- d.style.cssText=`left:${v.x}%;top:${v.y}%;--c:${v.c};--d:${i*.12}s`;
- d.innerHTML=`<div class="av">${I[k]}<i></i></div><div class="nm"><b>${v.n}</b><span>${v.s}</span></div>`;
- if(v.role){d.tabIndex=0;d.style.cursor='pointer';d.onclick=()=>agentSheet(k);d.onkeydown=e=>{if(e.key==='Enter')agentSheet(k)}}
+ const d=document.createElement('div');d.className='nd'+(v.big?' big':'');d.id='n-'+k;
+ d.style.cssText=`left:${v.x}%;top:${v.y}%;--d:${i*.07}s`;
+ d.innerHTML=`<div class="md">${v.txt?`<span class="dm">${v.txt}</span>`:I[k]}<b></b></div><div class="nm">${v.n}<span>${v.s}</span></div>`;
+ if(v.role){d.tabIndex=0;d.style.cursor='pointer';d.onclick=()=>agent(k);d.onkeydown=e=>{if(e.key==='Enter')agent(k)}}
  stage.appendChild(d);
 });
-$('#steps').innerHTML=STEPS.map((s,i)=>`<div class="st" id="st${i}">${i+1}. ${s}</div>`).join('');
-$('#cards').innerHTML=Object.entries(A).filter(([,v])=>v.role).map(([k,v])=>`<div class="card" style="--c:${v.c}" data-a="${k}" tabindex="0"><div class="row"><div class="av">${I[k]}</div><div><h3>${v.n}</h3><small>${v.role}</small></div></div><ul>${v.does.map(x=>`<li>${x}</li>`).join('')}</ul><div class="rule">${v.rule}</div></div>`).join('');
-document.querySelectorAll('.card').forEach(c=>{c.onclick=()=>agentSheet(c.dataset.a);c.onkeydown=e=>{if(e.key==='Enter')agentSheet(c.dataset.a)}});
+$('#segs').innerHTML=Array.from({length:5},(_,i)=>`<i class="seg" id="sg${i}"></i>`).join('');
 
-/* tabs */
-function show(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{show(b.dataset.v);history.replaceState(null,'','#'+b.dataset.v)});
-const route=()=>show(location.hash==='#agents'?'agents':'office');addEventListener('hashchange',route);route();
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('sel',x===b))});
-
-/* engine */
-const wait=ms=>{const id=run;return new Promise((r,j)=>setTimeout(()=>id===run?r():j('stop'),ms/speed))};
+const wait=ms=>{const id=run;return new Promise((r,j)=>setTimeout(()=>id===run?r():j(0),ms/speed))};
 const node=k=>$('#n-'+k);
-function state(k,txt,st){const n=node(k);n.classList.remove('work','done');if(st)n.classList.add(st);n.querySelector('.nm span').textContent=txt;typing()}
-function typing(){const w=[...document.querySelectorAll('.nd.work')].map(n=>A[n.id.slice(2)].n);$('#typing').innerHTML=w.length?`<span class="tdots">${[0,1,2].map(i=>`<s style="--i:${i}"></s>`).join('')}</span>${esc(w.join(', '))} ${w.length>1?'работают':'работает'}…`:''}
-function step(i,st){$('#st'+i).className='st '+st;if(st==='run')$('#stn').textContent='Шаг '+(i+1)+' из 5 · '+STEPS[i]}
-function say(k,to,html,voice){
- const e=log.querySelector('.empty');if(e)e.remove();
- const v=A[k],m=document.createElement('div');m.className='msg';m.style.setProperty('--c',v.c);
- m.innerHTML=`<div class="mi av">${I[k]}</div><div class="mb"><div class="h"><b>${v.n}</b>${to?' → '+esc(A[to].n):''}</div>${voice?`<div class="voice">${Array.from({length:34},(_,i)=>`<s style="--i:${i};height:${6+Math.abs(Math.sin(i*1.7))*16}px"></s>`).join('')}</div>`:''}${html}</div>`;
- log.appendChild(m);log.scrollTop=log.scrollHeight;acts++;$('#cnt').textContent=acts+' '+(acts%10===1&&acts!==11?'действие':acts%10>=2&&acts%10<=4&&(acts<12||acts>14)?'действия':'действий');
+function st(k,t,c){const n=node(k);n.classList.remove('work','done');c&&n.classList.add(c);n.querySelector('.nm span').textContent=t}
+function seg(i,c){$('#sg'+i).className='seg '+c}
+function clk(){const s=Math.floor((performance.now()-t0)/1000*speed*5);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function ev(t){
+ acts++;const n=acts;$('#cnt').textContent=n+' '+(n%10===1&&n!==11?'действие':n%10>=2&&n%10<=4&&(n<12||n>14)?'действия':'действий');
+ $('#ev').innerHTML=`<span class="dm">${clk()}</span><p>${t}</p>`;
 }
-function send(a,b,label){
+function send(a,b){
  const id=run;return new Promise((res,rej)=>{
-  const ed=$('#e-'+a+'-'+b)||$('#e-'+b+'-'+a),c=a==='owner'?'#ffffff':A[a].c;
-  ed.style.setProperty('--c',c);ed.classList.add('on');
-  const p=document.createElement('div');p.className='pk';p.style.setProperty('--c',c);p.textContent=label;stage.appendChild(p);
+  const ed=$('#e-'+a+'-'+b)||$('#e-'+b+'-'+a);ed.classList.add('on');
+  const p=document.createElement('div');p.className='pk';stage.appendChild(p);
   const W=stage.clientWidth,H=stage.clientHeight,x1=A[a].x*W/100,y1=A[a].y*H/100,x2=A[b].x*W/100,y2=A[b].y*H/100;
-  const dur=1300/speed,st=performance.now();
+  const dur=1000/speed,t1=performance.now();let last=0;
   const f=now=>{
-   if(id!==run){p.remove();ed.classList.remove('on');return rej('stop')}
-   let t=Math.min(1,(now-st)/dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;
-   const x=x1+(x2-x1)*e,y=y1+(y2-y1)*e-Math.sin(Math.PI*t)*14;
-   p.style.transform=`translate(${x}px,${y}px) translate(-12%,-50%)`;
-   p.style.opacity=t<.08?t/.08:t>.92?(1-t)/.08:1;
+   if(id!==run){p.remove();ed.classList.remove('on');return rej(0)}
+   const t=Math.min(1,(now-t1)/dur),e=t<.5?4*t*t*t:1-(-2*t+2)**3/2,x=x1+(x2-x1)*e,y=y1+(y2-y1)*e;
+   p.style.transform=`translate(${x}px,${y}px)`;
+   if(now-last>45){last=now;const q=document.createElement('div');q.className='tr';q.style.transform=`translate(${x}px,${y}px)`;stage.appendChild(q);setTimeout(()=>q.remove(),520)}
    if(t<1)requestAnimationFrame(f);else{p.remove();ed.classList.remove('on');const n=node(b);n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit');hap('light');res()}
   };requestAnimationFrame(f);
  });
 }
-async function cycle(k,list,ms){for(const t of list){state(k,t,'work');await wait(ms)}}
+async function work(k,list,ms){for(const t of list){st(k,t,'work');await wait(ms)}}
 
 async function scenario(){
- step(0,'run');
- say('owner','alfred','«Альфред, с сайта пришла заявка от кафе Lumière, хотят бота для броней. Подготовь всё к созвону в пятницу».',1);
- await send('owner','alfred','голосовое 0:14');
- await cycle('alfred',['расшифровывает…','строит план…'],900);
- say('alfred',null,'План: <em>разведка → КП и смета → прототип → проверка</em>. Подключаю Скаута, Маэстро, Сида и Люциуса.');
- await send('alfred','mem','что знаем?');state('mem','читает','work');await wait(700);
- await send('mem','alfred','карточка Leiftech');state('mem','Obsidian');
- say('alfred',null,'Создал событие <em>«Созвон: кафе Lumière»</em>, пятница 14:00. Напомню за час.');
- step(0,'ok');step(1,'run');state('alfred','раздаёт задачи','work');
- say('alfred','scout','Разведай клиента: сайт, отзывы, конкуренты рядом.');
- await send('alfred','scout','разведка');state('alfred','координирует');
- await cycle('scout',['читает сайт кафе…','отзывы Google: 212…','ищет конкурентов…'],1000);
- say('scout','alfred','48 посадочных мест, брони только по телефону. В <em>31% отзывов</em> жалуются, что не дозвониться. У двух конкурентов уже есть онлайн-бронь.');
- await send('scout','alfred','бриф клиента');state('scout','бриф готов','done');
- step(1,'ok');step(2,'run');state('alfred','раздаёт задачи','work');
- say('alfred','maestro','КП и смета на бота для броней, бриф Скаута приложил.');
- say('alfred','sid','Прототип: бот принимает бронь в Telegram и WhatsApp.');
- await Promise.all([send('alfred','maestro','КП + смета'),send('alfred','sid','прототип')]);
- state('alfred','ждёт результаты');
+ seg(0,'run');ev('Ты → Альфред <i>· голосовое 0:14</i>');
+ await send('owner','alfred');await work('alfred',['слушает','думает'],800);
+ ev('Альфред <i>· план из 4 шагов</i>');
+ await send('alfred','mem');st('mem','читает','work');await wait(600);await send('mem','alfred');st('mem','');
+ ev('Созвон <i>· пятница 14:00</i>');await wait(700);
+ seg(0,'ok');seg(1,'run');st('alfred','ведёт','work');
+ ev('Альфред → Скаут <i>· разведка</i>');await send('alfred','scout');
+ await work('scout',['сайт','отзывы','конкуренты'],850);
+ ev('Скаут <i>· 212 отзывов, 3 конкурента</i>');await send('scout','alfred');st('scout','готово','done');
+ seg(1,'ok');seg(2,'run');
+ ev('Альфред → Маэстро, Сид');
+ await Promise.all([send('alfred','maestro'),send('alfred','sid')]);
  await Promise.all([
-  (async()=>{await cycle('maestro',['пишет КП…'],1100);
-   say('maestro','scout','Какие условия SME Packages в 2026?');
-   await send('maestro','scout','вопрос');await cycle('scout',['проверяет guichet.lu…'],1000);
-   await send('scout','maestro','70% платит государство');state('scout','помог Маэстро','done');
-   await cycle('maestro',['считает смету…','собирает PDF…'],1000);
-   say('maestro','alfred','КП готово. Смета <em>€6 400</em>, с госпрограммой SME Packages клиент платит <em>€1 920</em>.');
-   await send('maestro','alfred','КП.pdf');state('maestro','КП готово','done')})(),
-  (async()=>{await cycle('sid',['пишет код…','сценарий брони…','тесты 18/24…','тесты 24/24'],950);
-   say('sid','alfred','Прототип собран, все 24 теста зелёные. Приватное превью — только для тебя.');
-   await send('sid','alfred','превью');state('sid','прототип готов','done')})()
+  (async()=>{await work('maestro',['пишет КП'],900);
+   ev('Маэстро → Скаут <i>· госпрограмма?</i>');await send('maestro','scout');
+   await work('scout',['проверяет'],800);await send('scout','maestro');ev('Скаут <i>· 70% платит государство</i>');st('scout','готово','done');
+   await work('maestro',['смета'],900);ev('Маэстро <i>· КП €6 400</i>');await send('maestro','alfred');st('maestro','готово','done')})(),
+  (async()=>{await work('sid',['код','тесты 12/24','тесты 24/24'],950);ev('Сид <i>· прототип собран</i>');await send('sid','alfred');st('sid','готово','done')})()
  ]);
- step(2,'ok');step(3,'run');
- say('alfred','lucius','Проверь всё перед отправкой владельцу.');
- await send('alfred','lucius','на проверку');
- await cycle('lucius',['сверяет с правилами…','проверяет цены…','читает тон КП…'],950);
- say('lucius','alfred','В КП не было срока запуска — дописал <em>«запуск за 10 дней»</em>. Остальное в порядке.');
- await send('lucius','mem','урок');state('mem','навык обновлён');
- say('lucius',null,'Сохранил урок: навык <em>«КП для ресторанов»</em> теперь всегда указывает срок.');
- await send('lucius','alfred','одобрено');state('lucius','проверено','done');
- step(3,'ok');step(4,'run');state('alfred','собирает итог','work');await wait(900);
- say('alfred','owner','Всё готово к пятнице. Отправить клиенту КП и ссылку на созвон?');
- await send('alfred','owner','готово');state('alfred','ждёт твою кнопку','done');state('mem','Obsidian');
- step(4,'ok');$('#stn').textContent='Готово · ждёт твоей кнопки';stopClock();$('#wrap').classList.remove('running');hap('ok');await wait(500);resultSheet();
+ seg(2,'ok');seg(3,'run');
+ ev('Альфред → Люциус <i>· проверка</i>');await send('alfred','lucius');
+ await work('lucius',['правила','цены','тон'],800);
+ ev('Люциус <i>· дописал срок запуска</i>');await send('lucius','mem');st('mem','урок','work');await wait(500);st('mem','');
+ await send('lucius','alfred');st('lucius','готово','done');
+ seg(3,'ok');seg(4,'run');await work('alfred',['собирает'],800);
+ ev('Альфред → Ты <i>· готово</i>');await send('alfred','owner');st('alfred','ждёт тебя','done');
+ seg(4,'ok');clearInterval(tick);hap('ok');await wait(400);result();
 }
-
-function clockTxt(){const s=Math.floor((performance.now()-t0)/1000*speed*5.5);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function stopClock(){clearInterval(tick)}
 function reset(){
- run++;stopClock();acts=0;$('#cnt').textContent='0 действий';$('#clock').textContent='0:00';
- log.innerHTML='<div class="empty">Запусти задачу — здесь появится, кто кому что передаёт</div>';
- Object.keys(A).forEach(k=>state(k,A[k].s));STEPS.forEach((_,i)=>step(i,''));$('#stn').textContent='5 шагов · от голосового до готового КП';stage.querySelectorAll('.pk').forEach(p=>p.remove());
+ run++;clearInterval(tick);acts=0;$('#cnt').textContent='0 действий';$('#clock').textContent='00:00';
+ Object.keys(A).forEach(k=>st(k,A[k].s));for(let i=0;i<5;i++)seg(i,'');stage.querySelectorAll('.pk,.tr').forEach(p=>p.remove());
 }
+$('#sp').onclick=()=>{speed=speed===1?2:1;$('#sp').textContent='×'+speed;$('#sp').classList.toggle('on',speed===2)};
 $('#run').onclick=async()=>{
- const b=$('#run');reset();b.disabled=true;b.textContent='Идёт…';$('#wrap').classList.add('running');hap('medium');t0=performance.now();
- tick=setInterval(()=>$('#clock').textContent=clockTxt(),200);
+ const b=$('#run');if(b.classList.contains('busy'))return;
+ reset();b.classList.add('busy');b.innerHTML='<span class="rd blink"></span>Работают';hap('medium');
+ t0=performance.now();tick=setInterval(()=>$('#clock').textContent=clk(),100);
  try{await scenario()}catch(e){}
- b.disabled=false;b.textContent='Запустить снова';$('#wrap').classList.remove('running');
+ b.classList.remove('busy');b.textContent='Ещё раз';
 };
 
-/* sheets */
-function open(html){$('#sbody').innerHTML=html;$('#scrim').classList.add('on');$('#sheet').classList.add('on')}
+function open(h){$('#sbody').innerHTML=h;$('#scrim').classList.add('on');$('#sheet').classList.add('on')}
 function close(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
 $('#scrim').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function agentSheet(k){const v=A[k];open(`<div class="row" style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><div class="av" style="--c:${v.c};--s:58px">${I[k]}</div><div><h2>${v.n}</h2><p style="margin:0">${v.role}</p></div></div><ul style="padding-left:20px;margin:0 0 14px;line-height:1.7">${v.does.map(x=>`<li>${x}</li>`).join('')}</ul><div class="rules"><div><b>Правило</b>${v.rule}</div></div><button class="ghost" style="width:100%;margin-top:16px" id="cl">Закрыть</button>`);$('#cl').onclick=close}
-function resultSheet(){
- const F=[['maestro','#ff9f0a','КП и смета — кафе Lumière','6 страниц · Маэстро, проверил Люциус'],['sid','#ff375f','Прототип бота для броней','приватное превью · Сид'],['scout','#30d5c8','Бриф клиента и конкуренты','212 отзывов разобрано · Скаут'],['alfred','#0a84ff','Созвон в пятницу, 14:00','в календаре · Альфред']];
- open(`<div id="rs"><h2>Готово к созвону</h2><p>Альфред собрал всё в одно сообщение. Наружу ничего не ушло — ждёт твоего решения.</p>
- <div class="kpi"><div><b>${clockTxt()}</b><span>работа системы</span></div><div><b>5</b><span>агентов участвовало</span></div><div><b>${acts}</b><span>действий без тебя</span></div></div>
- <div class="files">${F.map((f,i)=>`<div class="file" style="--c:${f[1]};--d:${.15+i*.12}s"><div class="av">${I[f[0]]}</div><div><b>${f[2]}</b><span>${f[3]}</span></div></div>`).join('')}</div>
- <div class="acts"><button class="go" id="send">Отправить</button><button class="ghost wide" id="fix">Поправить</button></div>
- <div class="note">Демо-сценарий: клиент и цифры примерные, время ускорено</div></div>
- <div class="sent" id="sent"><div class="big"></div><h2>Отправлено</h2><p>КП ушло клиенту от твоего имени. Альфред напомнит о созвоне за час.</p><button class="ghost" id="cl2" style="width:100%">Закрыть</button></div>`);
- $('#send').onclick=()=>{$('#rs').style.display='none';$('#sent').classList.add('on');confetti();hap('ok');$('#cl2').onclick=close};
+function agent(k){const v=A[k];open(`<div class="ag"><div class="md" style="${v.big?'background:#0d0d0d':''}">${I[k]}</div><div><h3>${v.n}</h3><p>${v.role}</p></div></div><div class="chips">${v.tags.map(t=>`<span>${t}</span>`).join('')}</div><button class="btn o" style="width:100%" id="x">Закрыть</button>`);
+ if(v.big)$('.ag svg').style.stroke='#fff';$('#x').onclick=close}
+function result(){
+ const R=[['maestro','КП и смета','€6 400'],['sid','Прототип','превью'],['scout','Бриф','212 отзывов'],['alfred','Созвон','пт 14:00']];
+ open(`<div id="rs"><h2>ГОТОВО</h2>
+ <div class="stats"><div><b>${$('#clock').textContent}</b><span>минут</span></div><div><b>5</b><span>агентов</span></div><div><b>${acts}</b><span>действий</span></div></div>
+ <div class="items">${R.map((r,i)=>`<div class="it" style="--d:${.1+i*.08}s"><div class="md">${I[r[0]]}</div><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>
+ <div class="acts"><button class="btn k" id="send">Отправить</button><button class="btn o" id="fix">Позже</button></div></div>
+ <div class="sent" id="sent"><div class="ok"></div><h2 style="margin:0">ОТПРАВЛЕНО</h2><button class="btn o" style="width:100%" id="x">Закрыть</button></div>`);
+ $('#send').onclick=()=>{$('#rs').style.display='none';$('#sent').classList.add('on');burst();hap('ok');$('#x').onclick=close};
  $('#fix').onclick=close;
 }
-function confetti(){
- const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+function burst(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const cols=['#0a84ff','#bf5af2','#30d158','#ff9f0a','#ff375f','#30d5c8','#fff'];
- const P=Array.from({length:140},()=>({x:c.width/2,y:c.height*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6+3,a:Math.random()*6,c:cols[Math.random()*6|0]}));
- let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<130)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})();
+ const c=$('#fx'),x=c.getContext('2d'),r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;x.setTransform(r,0,0,r,0,0);
+ const cx=innerWidth/2,cy=innerHeight-330;
+ const P=Array.from({length:90},()=>{const a=Math.random()*Math.PI*2,s=Math.random()*9+3;return{x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,z:Math.random()<.35?'#ff3b1f':'#0d0d0d',s:Math.random()*3+3}});
+ let f=0;(function d(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vx*=.96;p.vy=p.vy*.96+.35;p.x+=p.vx;p.y+=p.vy;x.globalAlpha=Math.max(0,1-f/90);x.fillStyle=p.z;x.fillRect(Math.round(p.x/4)*4,Math.round(p.y/4)*4,p.s,p.s)});if(++f<90)requestAnimationFrame(d);else x.clearRect(0,0,innerWidth,innerHeight)})();
 }
 }
 </script>
