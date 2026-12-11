@@ -51,8 +51,16 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,sy
 .chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:500;white-space:nowrap;background:#1d1d21;color:var(--mut)}
 .chip.rn{background:#ff5a361f;color:var(--acc)}.chip.wt{background:#f5a5241f;color:#f5a524}.chip.snt{background:#ededef14;color:var(--ink)}
 .ics{display:inline-flex}.ics i{width:20px;height:20px;border-radius:50%;background:#222226;color:#c4c4cc;padding:4px;box-shadow:0 0 0 2px var(--bg);margin-right:-5px}
-.hl,.al{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset}
-.hl li+li,.al li+li{border-top:1px solid var(--line)}
+.dh{font-size:12.5px;font-weight:500;color:var(--mut);padding:16px 4px 8px}
+.dh:first-child{padding-top:2px}
+.hl{display:grid}
+.hl li:not(.dh){background:var(--srf);box-shadow:0 0 0 1px var(--line) inset}
+.hl li.dh+li{border-radius:16px 16px 0 0}
+.hl li:not(.dh):has(+li.dh),.hl li:not(.dh):last-child{border-radius:0 0 16px 16px}
+.hl li.dh+li:has(+li.dh),.hl li.dh+li:last-child{border-radius:16px}
+.hl li:not(.dh)+li:not(.dh){border-top:1px solid var(--line)}
+.al{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset}
+.al li+li{border-top:1px solid var(--line)}
 .hr{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:left}
 .hr-m{flex:1;display:grid;gap:6px}.hr-m b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-s{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}.hr-s .ics{margin-right:4px}
@@ -61,11 +69,14 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,sy
 .ac-i.sm{width:28px;height:28px;padding:6px;border-radius:9px;color:var(--mut)}
 .ac-m{flex:1;display:grid;gap:2px}.ac-m b{font-weight:500}.ac-m span{font-size:12.5px;color:var(--mut)}
 .ac-r{display:grid;justify-items:end;gap:3px;font-size:11.5px;color:var(--mut)}
-.sub{font-size:13px;font-weight:500;color:var(--mut);margin:8px 4px 0}
+.sub{font-size:12.5px;font-weight:500;color:var(--mut);margin:6px 4px -4px}
 .rl{display:grid;gap:2px}.rl li{display:flex;align-items:center;gap:12px;height:44px;padding:0 4px;font-size:14px}
 .lh{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);margin:0 2px}
 .lh i{width:8px;height:8px;border-radius:50%;background:#3ccf7a}.lh.warn i{background:#f5a524}
-.lc{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset;padding:14px;display:grid;gap:8px}
+.lc{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset;padding:12px 14px;display:grid;gap:10px}
+.li{display:grid;gap:6px}
+.li .lr b{color:var(--ink);font-weight:500;margin-right:4px}
+.li .lb{margin:0}
 .lc.row{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--mut)}
 .lc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.lc-h b{font-weight:600}
 .lr{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.lr span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -91,6 +102,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,sy
 .ed{fill:none;stroke:var(--wire);stroke-width:1.25}
 .rt{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linecap:round;transition:opacity .5s}
 .pk{fill:var(--acc)}
+.am{fill:none;stroke:#ededef;stroke-opacity:.5;stroke-width:1.25;stroke-linecap:round}
+.amd{fill:#ededef}
 .nd{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;height:44px;padding:0 14px 0 6px;border-radius:22px;
  background:var(--srf2);box-shadow:0 0 0 1px var(--line) inset,0 6px 16px -6px #000;white-space:nowrap;z-index:2;transition:box-shadow .2s,transform .3s var(--ease)}
 .nd .ib{width:32px;height:32px;border-radius:50%;background:#222226;color:#a1a1aa;padding:8px;flex:none;position:relative;transition:background .2s,color .2s}
@@ -246,7 +259,7 @@ function start(V){
  const st=(k,l='',c='')=>{now[k]=l;V.state(k,l,c)};
  const ev=(a,b,txt)=>{acts++;per[a]=(per[a]||0)+1;V.log({t:fmt(agT),a,b,txt,n:acts})};
  const ph=(i,s)=>V.phase(i,s);
- const HOP=1600;
+ const HOP=1050;
  async function send(a,b){const d=jit(HOP);V.wire(a,b,d/speed);await wait(d);V.hit(b);hap('light')}
  /* steps: [label, ms, event line?] — event fires when the step finishes */
  async function work(k,list){for(const [t,ms,e] of list){st(k,t,'work');await wait(jit(ms)*.94+(Math.random()<.2?1500+Math.random()*3000:0));if(e)ev(k,null,e)}}
@@ -365,7 +378,7 @@ function curve(a,b){const A=c(a),B=c(b);
  if(Math.abs(A.y-B.y)<4){const lift=Math.min(60,st.clientHeight*.12);return `M${A.x} ${A.y}C${A.x} ${A.y-lift} ${B.x} ${B.y-lift} ${B.x} ${B.y}`}
  const my=(A.y+B.y)/2;return `M${A.x} ${A.y}C${A.x} ${my} ${B.x} ${my} ${B.x} ${B.y}`}
 function draw(){D={};EDGES.forEach(([a,b])=>{D[a+'-'+b]=[curve(a,b),0];D[b+'-'+a]=[curve(b,a),1]});
- w.innerHTML=EDGES.map(([a,b])=>`<path class="ed" d="${D[a+'-'+b][0]}"/>`).join('')+'<g id="rt"></g>'}
+ w.innerHTML=EDGES.map(([a,b])=>`<path class="ed" d="${D[a+'-'+b][0]}"/>`).join('')+'<g id="amb"></g><g id="rt"></g>';AMB&&AMB.splice(0).forEach(m=>{m.p.remove();m.c.remove()})}
 window.V={
  init(){
   $('#av').innerHTML=icon('alfred');
@@ -408,24 +421,50 @@ const ti=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColo
 const icons=ks=>`<span class="ics">${ks.map(k=>`<i>${icon(k)}</i>`).join('')}</span>`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const HIST=[
- {t:'Morning brief',ag:['alfred','mem'],d:'1m 52s',ago:'3h ago',s:'Done',steps:[['alfred','mem','Read yesterday'],['alfred',null,'Calendar: 3 meetings'],['alfred','owner','Brief delivered']],res:[['Meetings','3'],['Emails flagged','5']],out:'Delivered at 8:00 AM'},
- {t:'Invoice for Kaizen',ag:['maestro','lucius'],d:'3m 10s',ago:'5h ago',s:'Sent',steps:[['maestro',null,'Invoice drafted'],['maestro','lucius','Check'],['lucius',null,'VAT line fixed'],['alfred','owner','Approved by you']],res:[['Invoice','€2,150']],out:'Sent after your approval'},
- {t:'Fix site downtime',ag:['alfred','sid','lucius'],d:'12m 40s',ago:'Yesterday',s:'Done',steps:[['alfred','sid','Site is down'],['sid',null,'Cause: expired SSL'],['sid',null,'Certificate renewed'],['lucius',null,'Uptime check passed']],res:[['Downtime','9 min'],['Cause','Expired SSL']],out:'Site back online'},
- {t:'Competitor research: dental clinics',ag:['scout','mem'],d:'8m 05s',ago:'Yesterday',s:'Done',steps:[['alfred','scout','Research'],['scout',null,'14 clinics analysed'],['scout','mem','Saved to notes']],res:[['Clinics','14'],['With online booking','5']],out:'Brief saved to Memory'},
- {t:'Proposal: restaurant CRM',ag:['maestro','scout','lucius'],d:'6m 30s',ago:'2 days ago',s:'Waiting for you',steps:[['maestro','scout','Market check'],['maestro',null,'Proposal drafted'],['lucius',null,'Pricing verified']],res:[['Proposal','€8,900']],out:'Needs your approval to send'},
- {t:'Weekly report',ag:['alfred','mem','lucius'],d:'4m 12s',ago:'2 days ago',s:'Sent',steps:[['alfred','mem','Collect the week'],['alfred',null,'Report drafted'],['lucius',null,'Numbers checked']],res:[['Tasks closed','23'],['Hours saved','11']],out:'Sent after your approval'},
- {t:'Landing page fixes: Studio Nord',ag:['sid','lucius'],d:'9m 18s',ago:'3 days ago',s:'Done',steps:[['sid',null,'4 issues fixed'],['sid',null,'Tests 41/41'],['lucius',null,'Review passed']],res:[['Pull request','Merged'],['Tests','41/41']],out:'Live on the site'},
- {t:'Follow-up emails: 4 leads',ag:['alfred','maestro'],d:'2m 44s',ago:'3 days ago',s:'Sent',steps:[['alfred','maestro','Draft follow-ups'],['maestro',null,'4 emails drafted']],res:[['Emails','4']],out:'Sent after your approval'},
- {t:'Meeting notes: Vega Logistics',ag:['alfred','mem'],d:'1m 30s',ago:'4 days ago',s:'Done',steps:[['alfred',null,'Call transcribed'],['alfred','mem','Notes saved']],res:[['Action items','6']],out:'Saved to Memory'},
- {t:'Price check: hosting plans',ag:['scout'],d:'5m 02s',ago:'5 days ago',s:'Done',steps:[['scout',null,'7 providers compared'],['scout','alfred','Cheapest fit found']],res:[['Saving','€18 / month']],out:'Report in Memory'}
+/* ---------- history: generated from templates, stable per day ---------- */
+const rng=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261211);
+const pick=a=>a[Math.floor(rng()*a.length)],ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const CL=['Kaizen','CDMS','Leiftech','Studio Nord','Vega Logistics','Atlas Dental','Kora Coffee','Helio Fitness','Bright Clinic','Marlow Legal'];
+const NICHE=['dental clinics','coffee shops','fitness studios','logistics SaaS','law firms','beauty salons'];
+const PROJ=['restaurant CRM','clinic booking bot','fleet dashboard','loyalty app','client portal','lead form bot'];
+const THING=['booking widget','Telegram bot','admin panel','invoice export','sign-up flow','price calculator'];
+const ISSUE=[['SSL expiry','Expired SSL'],['slow checkout','Heavy images'],['broken form','Missing field'],['DNS error','Wrong record'],['500 errors','Memory leak']];
+const eur=n=>'€'+n.toLocaleString('en-US');
+const TPL=[
+ ()=>{const c=pick(CL),a=ri(8,48)*50;return{t:`Invoice for ${c}`,ag:['maestro','lucius'],steps:[['maestro',null,'Invoice drafted'],['maestro','lucius','Check'],['lucius',null,'Totals verified'],['alfred','owner','Approved by you']],res:[['Invoice',eur(a)]],out:'Sent after your approval',s:'Sent'}},
+ ()=>{const p=pick(PROJ),a=ri(30,140)*100;return{t:`Proposal: ${p}`,ag:['maestro','scout','lucius'],steps:[['alfred','scout','Market check'],['scout','maestro','3 competitors'],['maestro',null,'Proposal drafted'],['lucius',null,'Pricing verified']],res:[['Proposal',eur(a)]],out:'Sent after your approval',s:'Sent'}},
+ ()=>{const n=pick(NICHE),k=ri(6,22);return{t:`Competitor research: ${n}`,ag:['scout','mem'],steps:[['alfred','scout','Research'],['scout',null,`${k} companies analysed`],['scout','mem','Saved to notes']],res:[['Companies',String(k)],['With online booking',String(ri(2,k-3))]],out:'Brief saved to Memory',s:'Done'}},
+ ()=>{const c=pick(CL),[i,cause]=pick(ISSUE),m=ri(3,25);return{t:`Fix ${i}: ${c} site`,ag:['alfred','sid','lucius'],steps:[['alfred','sid',`Alert: ${i}`],['sid',null,`Cause: ${cause.toLowerCase()}`],['sid',null,'Fix deployed'],['lucius',null,'Checks passed']],res:[['Downtime',m+' min'],['Cause',cause]],out:'Back to normal',s:'Done'}},
+ ()=>{const th=pick(THING),n=ri(12,60);return{t:`Prototype: ${th}`,ag:['sid','lucius'],steps:[['alfred','sid','Build'],['sid',null,'Scaffolded'],['sid',null,`Tests ${n}/${n}`],['lucius',null,'Review passed']],res:[['Tests',`${n}/${n}`],['Preview','Ready']],out:'Preview link shared',s:'Done'}},
+ ()=>{const c=pick(CL),n=ri(3,9);return{t:`Meeting notes: ${c}`,ag:['alfred','mem'],steps:[['alfred',null,'Call transcribed'],['alfred','mem','Notes saved']],res:[['Action items',String(n)]],out:'Saved to Memory',s:'Done'}},
+ ()=>{const n=ri(2,7);return{t:`Follow-up emails: ${n} leads`,ag:['alfred','maestro'],steps:[['alfred','maestro','Draft follow-ups'],['maestro',null,`${n} emails drafted`],['alfred','owner','Approved by you']],res:[['Emails',String(n)]],out:'Sent after your approval',s:'Sent'}},
+ ()=>{const c=pick(CL),n=ri(0,4);return{t:`Contract review: ${c}`,ag:['lucius','maestro'],steps:[['maestro','lucius','Review contract'],['lucius',null,`${n} issues flagged`],['lucius','mem','Lesson saved']],res:[['Issues',String(n)]],out:'Notes sent to you',s:'Done'}},
+ ()=>{const n=ri(3,12),q=ri(1,Math.min(4,n));return{t:`Lead qualification: ${n} new leads`,ag:['scout','alfred'],steps:[['alfred','scout','Check leads'],['scout',null,`${q} worth a call`],['scout','alfred','Shortlist']],res:[['Qualified',`${q} of ${n}`]],out:'Shortlist in Memory',s:'Done'}},
+ ()=>{const th=pick(['hosting plans','SMS gateways','CRM tools','payment providers']),s=ri(8,60);return{t:`Price check: ${th}`,ag:['scout'],steps:[['scout',null,`${ri(4,9)} providers compared`],['scout','alfred','Best fit found']],res:[['Saving',`€${s} / month`]],out:'Report in Memory',s:'Done'}}
 ];
-const live={t:'Booking bot for Lumière',ag:['alfred','scout','maestro','sid','lucius'],d:'00:00',ago:'Now',s:'Running',steps:[],res:[],out:''};
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NOW=new Date(),nowMin=NOW.getHours()*60+NOW.getMinutes();
+const dayLabel=d=>{if(d===0)return'Today';if(d===1)return'Yesterday';const x=new Date(NOW);x.setDate(x.getDate()-d);return `${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`};
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dur=()=>{const s=ri(70,840);return `${s/60|0}m ${String(s%60).padStart(2,'0')}s`};
+const HIST=[];
+for(let d=0;d<18;d++){
+ const x=new Date(NOW);x.setDate(x.getDate()-d);const wk=x.getDay()%6===0;const items=[];
+ items.push({m:480,t:'Morning brief',ag:['alfred','mem'],steps:[['alfred','mem','Read yesterday'],['alfred',null,`Calendar: ${ri(1,5)} meetings`],['alfred','owner','Brief delivered']],res:[['Meetings',String(ri(1,5))],['Emails flagged',String(ri(2,9))]],out:'Delivered at 08:00',s:'Done'});
+ if(x.getDay()===1)items.push({m:560,t:'Weekly report',ag:['alfred','mem','lucius'],steps:[['alfred','mem','Collect the week'],['alfred',null,'Report drafted'],['lucius',null,'Numbers checked']],res:[['Tasks closed',String(ri(14,31))],['Hours saved',String(ri(7,16))]],out:'Sent after your approval',s:'Sent'});
+ const n=wk?ri(0,2):ri(2,3);for(let i=0;i<n;i++)items.push({m:ri(550,1170),...pick(TPL)()});
+ items.filter(h=>d>0||h.m<nowMin).sort((a,b)=>b.m-a.m).forEach(h=>{h.day=d;h.ago=hm(h.m);h.when=`${dayLabel(d)}, ${hm(h.m)}`;h.d=h.t==='Morning brief'?(s=>`${s/60|0}m ${String(s%60).padStart(2,'0')}s`)(ri(55,140)):dur();
+  if(d<=2&&h.s==='Sent'&&rng()<.3){h.s='Waiting for you';h.out='Needs your approval to send'}HIST.push(h)});
+}
+const live={t:'Booking bot for Lumière',ag:['alfred','scout','maestro','sid','lucius'],d:'00:00',ago:'Now',when:'Today, now',day:0,s:'Running',steps:[],res:[],out:''};
 const SC={'Done':'ok','Sent':'snt','Waiting for you':'wt','Running':'rn'};
-function hist(){$('#hl').innerHTML=[live,...HIST].map((h,i)=>`<li><button class="hr" data-h="${i}"><span class="hr-m"><b>${esc(h.t)}</b><span class="hr-s">${icons(h.ag)}<span>${h.d}</span><span>${h.ago}</span></span></span><span class="chip ${SC[h.s]}">${h.s}</span></button></li>`).join('')}
+function hist(){const all=[live,...HIST];let last=-1,h='';
+ all.forEach((x,i)=>{if(x.day!==last){last=x.day;h+=`<li class="dh">${dayLabel(x.day)}</li>`}
+  h+=`<li><button class="hr" data-h="${i}"><span class="hr-m"><b>${esc(x.t)}</b><span class="hr-s">${icons(x.ag)}<span>${x.d}</span><span>${x.ago}</span></span></span><span class="chip ${SC[x.s]}">${x.s}</span></button></li>`});
+ $('#hl').innerHTML=h}
 function detail(h){
  const step=([a,b,t])=>`<li><span class="tl-i">${icon(a)}${b?`<span class="ar">→</span>${icon(b)}`:''}</span><p>${esc(t)}</p></li>`;
- Alfred.open(`<div class="dt-h"><h3>${esc(h.t)}</h3><p><span class="chip ${SC[h.s]}">${h.s}</span><span>${h.d}</span><span>${h.ago}</span></p></div>
+ Alfred.open(`<div class="dt-h"><h3>${esc(h.t)}</h3><p><span class="chip ${SC[h.s]}">${h.s}</span><span>${h.d}</span><span>${h.when}</span></p></div>
  ${h.steps.length?`<ol class="tlv">${h.steps.slice(-8).map(step).join('')}</ol>`:''}
  ${h.res.length?`<ul class="dt-r">${h.res.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul>`:''}
  ${h.out?`<p class="dt-o">${esc(h.out)}</p>`:''}
@@ -434,41 +473,77 @@ function detail(h){
 }
 
 const META={alfred:['Plans and delegates','Claude Ultra',14],scout:['Web research','Gemini Deep Research',6],maestro:['Proposals and clients','Claude Ultra',4],
- sid:['Code and prototypes','Claude Ultra',3],lucius:['Quality gate','Claude Ultra + Codex',9],mem:['Notes in Obsidian','Local vault',21]};
+ sid:['Code and prototypes','Claude Max',3],lucius:['Quality gate','Claude Ultra + Codex',9],mem:['Notes in Obsidian','Local vault',21]};
 const today={};
 function agents(){$('#al').innerHTML=Object.keys(META).map(k=>{const m=META[k],busy=$('#n-'+k).classList.contains('work');
  return `<li><button class="ac" data-ag="${k}"><span class="ac-i">${icon(k)}</span><span class="ac-m"><b>${AG[k].n}</b><span>${m[0]}</span></span>
  <span class="ac-r"><span class="chip ${busy?'rn':'idle'}">${busy?'Busy':'Idle'}</span><span>${m[2]+(today[k]||0)} today</span><span>${m[1]}</span></span></button></li>`}).join('')}
 const RULES=['Nothing leaves without your approval','No payments, ever','Secrets are never stored','/stop halts every agent'];
 
-const LIM={c5:38,cw:61,cx:44,gd:82,cr:6.40};let resetMin=134;
+/* ---------- limits ---------- */
+let resetMin=134;
+const L=[
+ {g:'Models',id:'c5',n:'Claude Ultra',sub:'5-hour window',v:38,by:['alfred','maestro','lucius'],foot:()=>`Resets in ${resetMin/60|0}h ${String(resetMin%60).padStart(2,'0')}m`},
+ {g:'Models',id:'cw',n:'Claude Ultra',sub:'Weekly',v:61},
+ {g:'Models',id:'cm',n:'Claude Max',sub:'Second account, weekly',v:27,by:['sid']},
+ {g:'Models',id:'cx',n:'ChatGPT Pro',sub:'Codex reviews, weekly',v:44,by:['lucius']},
+ {g:'Models',id:'gd',n:'Google AI Pro',sub:'Deep Research, weekly',v:82,by:['scout']},
+ {g:'Models',id:'px',n:'Perplexity Pro',sub:'Pro searches, today',v:31,by:['scout']},
+ {g:'Models',id:'cu',n:'Cursor Pro',sub:'Fast requests, month',v:58,by:['sid']},
+ {g:'APIs',id:'aa',n:'Anthropic API',sub:'Credits',v:29,val:v=>`$${(200*(1-v/100)).toFixed(2)} left`},
+ {g:'APIs',id:'oa',n:'OpenAI API',sub:'Credits',v:26,val:v=>`$${(50*(1-v/100)).toFixed(2)} left`},
+ {g:'APIs',id:'ga',n:'Gemini API',sub:'Voice credits',v:36,val:v=>`$${(10*(1-v/100)).toFixed(2)} left`},
+ {g:'APIs',id:'el',n:'ElevenLabs',sub:'Voice minutes, month',v:86,val:v=>`${Math.round(v)} of 100 min`},
+ {g:'APIs',id:'tg',n:'Telegram Bot API',sub:'Messages per second',v:10,val:v=>`${Math.max(1,Math.round(v*.3))} of 30`},
+ {g:'APIs',id:'gw',n:'Google Workspace API',sub:'Daily quota',v:22},
+ {g:'Infrastructure',id:'cpu',n:'VPS',sub:'CPU',v:23},
+ {g:'Infrastructure',id:'ram',n:'VPS',sub:'Memory',v:52,val:v=>`${(4*v/100).toFixed(1)} of 4 GB`},
+ {g:'Infrastructure',id:'dsk',n:'VPS',sub:'Disk',v:38,val:v=>`${Math.round(80*v/100)} of 80 GB`}
+];
+const LV=Object.fromEntries(L.map(x=>[x.id,x]));
+const bump=(id,d,max=97)=>{const x=LV[id];x.v=Math.max(1,Math.min(max,x.v+d))};
 function limits(){
- const bar=(v,warn)=>`<span class="lb ${warn?'warn':''}"><i style="width:${Math.min(100,v)}%"></i></span>`;
- const warn=LIM.gd>=80;
- $('#lim').innerHTML=`<p class="lh ${warn?'warn':''}"><i></i>${warn?'1 limit near cap':'All limits healthy'}</p>
- <div class="lc"><div class="lc-h"><b>Claude Ultra</b>${icons(['alfred','maestro','sid','lucius'])}</div>
-  <div class="lr"><span>5-hour window</span><span>${LIM.c5.toFixed(0)}%</span></div>${bar(LIM.c5)}
-  <div class="lr"><span>Weekly</span><span>${LIM.cw.toFixed(0)}%</span></div>${bar(LIM.cw)}
-  <p class="lf">Resets in ${resetMin/60|0}h ${String(resetMin%60).padStart(2,'0')}m</p></div>
- <div class="lc"><div class="lc-h"><b>ChatGPT Pro</b>${icons(['lucius'])}</div>
-  <div class="lr"><span>Codex reviews, weekly</span><span>${LIM.cx.toFixed(0)}%</span></div>${bar(LIM.cx)}</div>
- <div class="lc"><div class="lc-h"><b>Google AI Pro</b>${icons(['scout'])}</div>
-  <div class="lr"><span>Deep Research, weekly</span><span>${LIM.gd.toFixed(0)}%</span></div>${bar(LIM.gd,LIM.gd>=80)}
-  <div class="lr"><span>Voice API credits</span><span>$${LIM.cr.toFixed(2)} left</span></div>${bar(LIM.cr*10)}</div>
- <div class="lc row"><span class="ac-i">${ti('route')}</span><p>Tasks go to the plan with the most quota left</p></div>`;
+ const warn=L.filter(x=>x.v>=80).length;let h=`<p class="lh ${warn?'warn':''}"><i></i>${warn?`${warn} ${warn>1?'limits':'limit'} near cap`:'All limits healthy'}</p>`;
+ ['Models','APIs','Infrastructure'].forEach(g=>{h+=`<h3 class="sub">${g}</h3><div class="lc">`+L.filter(x=>x.g===g).map(x=>{const w=x.v>=80;
+  return `<div class="li"><div class="lr"><span><b>${x.n}</b> ${x.sub}</span><span>${x.val?x.val(x.v):Math.round(x.v)+'%'}</span></div><span class="lb ${w?'warn':''}"><i style="width:${Math.min(100,x.v)}%"></i></span>${x.foot?`<p class="lf">${x.foot()}</p>`:''}</div>`}).join('')+'</div>'});
+ h+=`<div class="lc row"><span class="ac-i">${ti('route')}</span><p>Tasks go to the plan with the most quota left</p></div>`;
+ $('#lim').innerHTML=h;
 }
-setInterval(()=>{resetMin=Math.max(1,resetMin-1);if(tab==='limits')limits()},60000);
+setInterval(()=>{resetMin=Math.max(1,resetMin-1)},60000);
+setInterval(()=>{bump('cpu',(Math.random()-.5)*8,70);if(LV.cpu.v<9)LV.cpu.v=9;bump('ram',(Math.random()-.5)*1.5,70);bump('tg',(Math.random()-.5)*6,40);if(tab==='limits')limits()},2500);
 
 /* hook into the live task */
 const _log=V.log,_fin=V.finished,_sent=V.sent;
 V.log=e=>{_log(e);live.steps.push([e.a,Array.isArray(e.b)?e.b[0]:e.b,e.txt]);today[e.a]=(today[e.a]||0)+(e.b?1:0);
- if(['alfred','maestro','sid','lucius'].includes(e.a)){LIM.c5+=.35;LIM.cw+=.06}
- if(e.a==='scout')LIM.gd=Math.min(95,LIM.gd+.4);if(e.a==='lucius')LIM.cx+=.5;if(e.a==='owner')LIM.cr-=.04;
- if(tab==='limits')limits();if(tab==='history')hist()};
+ if(['alfred','maestro','lucius'].includes(e.a)){bump('c5',.35);bump('cw',.06)}
+ if(e.a==='sid'){bump('cm',.3);bump('cu',.25)}
+ if(e.a==='scout'){bump('gd',.4,95);bump('px',.5)}
+ if(e.a==='lucius')bump('cx',.5);if(e.a==='owner'){bump('ga',.4);bump('el',.3,95)}
+ bump('aa',.08);bump('gw',.1);
+ if(tab==='history')hist()};
 V.finished=(d,n)=>{_fin&&_fin(d,n);live.s='Waiting for you';live.d=d;
  live.res=[['Proposal','€6,400'],['Prototype','24/24 tests'],['Brief','212 reviews'],['Call','Fri 2:00 PM']];live.out='Needs your approval to send';if(tab==='history')hist()};
 V.sent=()=>{_sent&&_sent();live.s='Sent';live.ago='Just now';live.out='Sent to Lumière after your approval';if(tab==='history')hist()};
 const _clock=V.clock;V.clock=t=>{_clock(t);if(live.s==='Running')live.d=t};
+
+/* ---------- ambient traffic: the map is never still ---------- */
+const AMB=[];
+function spawn(){
+ if(tab!=='live'||document.hidden||AMB.length>=6)return;
+ const [a,b]=EDGES[Math.floor(Math.random()*EDGES.length)],fw=Math.random()<.5,k=fw?a+'-'+b:b+'-'+a;if(!D[k])return;
+ const ns='http://www.w3.org/2000/svg',g=$('#amb');if(!g)return;
+ const p=document.createElementNS(ns,'path');p.setAttribute('d',D[k][0]);p.setAttribute('class','am');
+ const c=document.createElementNS(ns,'circle');c.setAttribute('r',2.8);c.setAttribute('class','amd');g.append(p,c);
+ const L=p.getTotalLength();p.style.strokeDasharray=`26 ${L+26}`;
+ AMB.push({p,c,L,t0:performance.now(),dur:550+Math.random()*600})}
+function ambLoop(now){
+ for(let i=AMB.length-1;i>=0;i--){const m=AMB[i],t=Math.min(1,(now-m.t0)/m.dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2,q=m.p.getPointAtLength(m.L*e);
+  m.c.setAttribute('cx',q.x);m.c.setAttribute('cy',q.y);m.p.style.strokeDashoffset=26-m.L*e;
+  if(t>=1){m.p.remove();m.c.remove();AMB.splice(i,1)}}
+ requestAnimationFrame(ambLoop)}
+requestAnimationFrame(ambLoop);
+function tickAmb(){spawn();if(Math.random()<.35)setTimeout(spawn,90);setTimeout(tickAmb,document.body.dataset.state==='run'?160+Math.random()*320:420+Math.random()*600)}
+setTimeout(tickAmb,600);
 
 let tab='live';
 function show(t){tab=t;document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.tab!==t);
