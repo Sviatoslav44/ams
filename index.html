@@ -36,7 +36,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outli
 @keyframes in{from{opacity:0;transform:translate(-50%,-40%)}to{opacity:1;transform:translate(-50%,-50%)}}
 .md{--s:58px;width:var(--s);height:var(--s);border-radius:16px;background:#fff;display:grid;place-items:center;position:relative;
  box-shadow:0 0 0 1px var(--hair),0 6px 14px -8px #0003;transition:background .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
-.md svg{width:42%;height:42%;stroke:var(--ink);transition:stroke .25s}
+.md svg{position:absolute;inset:0;margin:auto;width:42%;height:42%;stroke:var(--ink);transition:stroke .25s}
 .md .dm{font-size:19px}
 .big .md{--s:80px;border-radius:22px;background:var(--ink)}.big .md svg{stroke:#fff}
 .work .md{background:var(--ink);transform:scale(1.06)}.work .md svg{stroke:#fff}.work .md .dm{color:#fff}
@@ -88,9 +88,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outli
 .btn{height:56px;border-radius:18px;font-weight:600;font-size:16px}
 .btn.k{background:var(--ink);color:#fff}.btn.o{box-shadow:inset 0 0 0 1px #0d0d0d33}
 .sent{display:none;justify-items:center;gap:14px;padding:26px 0 10px}.sent.on{display:grid}
-.ok{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.okc{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(0)}}
-.ok::after{content:"";width:28px;height:14px;border:4px solid #fff;border-top:0;border-right:0;transform:translateY(-4px) rotate(-45deg)}
+.okc::after{content:"";width:28px;height:14px;border:4px solid #fff;border-top:0;border-right:0;transform:translateY(-4px) rotate(-45deg)}
 .ag{display:flex;gap:14px;align-items:center;margin:0 4px 16px}
 .ag .md{--s:64px}.ag h3{margin:0;font:600 22px Geist}.ag p{margin:2px 0 0;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
@@ -128,7 +128,7 @@ const I={
  lucius:S+'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
  mem:S+'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'};
 const A={
- owner:{n:'Ты',x:50,y:11,s:'',txt:'ТЫ'},
+ owner:{n:'',x:50,y:11,s:'',txt:'ТЫ'},
  alfred:{n:'Альфред',x:50,y:47,s:'на связи',big:1,role:'Главный',tags:['Задачи','Календарь','Почта','Отчёты']},
  scout:{n:'Скаут',x:17,y:30,s:'ждёт',role:'Разведка',tags:['Поиск','Конкуренты','Исследования']},
  maestro:{n:'Маэстро',x:83,y:30,s:'ждёт',role:'Клиенты',tags:['КП','Сметы','Счета','Сайты']},
@@ -232,7 +232,7 @@ function result(){
  <div class="stats"><div><b>${$('#clock').textContent}</b><span>минут</span></div><div><b>5</b><span>агентов</span></div><div><b>${acts}</b><span>действий</span></div></div>
  <div class="items">${R.map((r,i)=>`<div class="it" style="--d:${.1+i*.08}s"><div class="md">${I[r[0]]}</div><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>
  <div class="acts"><button class="btn k" id="send">Отправить</button><button class="btn o" id="fix">Позже</button></div></div>
- <div class="sent" id="sent"><div class="ok"></div><h2 style="margin:0">ОТПРАВЛЕНО</h2><button class="btn o" style="width:100%" id="x">Закрыть</button></div>`);
+ <div class="sent" id="sent"><div class="okc"></div><h2 style="margin:0">ОТПРАВЛЕНО</h2><button class="btn o" style="width:100%" id="x">Закрыть</button></div>`);
  $('#send').onclick=()=>{$('#rs').style.display='none';$('#sent').classList.add('on');burst();hap('ok');$('#x').onclick=close};
  $('#fix').onclick=close;
 }
