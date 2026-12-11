@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8e7e2">
+<title>Альфред</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 7 7%22%3E%3Ccircle cx=%223.5%22 cy=%223.5%22 r=%223%22 fill=%22%23ff3b1f%22/%3E%3C/svg%3E">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+ul{list-style:none;margin:0;padding:0}
+h3,p{margin:0}
+.dmx{display:block;height:1em;width:auto;fill:currentColor}
+.dmx .dmo,.gl .dmo{opacity:.09}
+.gl{display:block;width:100%;height:100%;fill:currentColor}
+.scrim{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(480px,100%);transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,1,.3,1);z-index:21;max-height:92dvh;overflow-y:auto;touch-action:pan-y;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet.on{transform:translate(-50%,0)}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:4px;background:currentColor;opacity:.18;margin:0 auto 18px}
+.sheet .sn{display:none}
+.sheet.sent .rs{display:none}
+.sheet.sent .sn{display:grid;justify-items:center;text-align:center}
+.rs-l li{opacity:0;animation:rsin .4s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(.12s + var(--i)*.07s)}
+@keyframes rsin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+/* C · CALC — референс Braun ET66 (Дитер Рамс, Дитрих Любс).
+   Прибор считает работу: на LCD — главная цифра шага, агенты — круглые клавиши,
+   которые нажимаются сами. Один цветной элемент — жёлтая клавиша «=». */
+:root{color-scheme:light;--tg:#e8e7e2;--body:#e8e7e2;--ink:#1f1f1d;--mut:#85847e;--key:#3c3a37;--keyhi:#4a4844;
+ --lcd:#b7bba9;--lcdk:#22261d;--bez:#2a2927;--acc:#f2b300}
+body{background:var(--body);color:var(--ink);font:15px/1.35 "Golos Text",-apple-system,system-ui,sans-serif}
+.dev{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:22px;
+ padding:calc(16px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;height:36px}
+.wm{font-size:19px;font-weight:600;letter-spacing:-.03em}
+.wm span{color:var(--mut);font-weight:400;margin-left:6px;font-size:13px;letter-spacing:0}
+/* табло */
+.bz{background:var(--bez);border-radius:18px;padding:10px}
+.lcd{background:var(--lcd);color:var(--lcdk);border-radius:8px;padding:12px 14px 12px;display:grid;gap:10px;
+ box-shadow:inset 0 2px 3px #0000002b;height:206px;grid-template-rows:auto 1fr auto}
+.an{display:flex;justify-content:space-between;font-size:10.5px}
+.an span{opacity:.16;transition:opacity .15s}
+.an span.run{opacity:1;animation:bl .7s steps(2) infinite}.an span.ok{opacity:.75}
+@keyframes bl{50%{opacity:.25}}
+.fig{display:flex;justify-content:flex-end;align-items:center;font-size:58px}
+.fig .dmx .dmo{opacity:.07}
+.ln{display:flex;align-items:center;gap:8px;font-size:13.5px;height:20px;border-top:1px solid #22261d26;padding-top:9px;box-sizing:content-box}
+.ln .gl{width:12px;height:12px;flex:none}
+.ln i{width:10px;height:1px;background:currentColor;flex:none;opacity:.6}
+.ln p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln .t{margin-left:auto;font-size:8px;flex:none;opacity:.7}
+/* клавиши */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 0;justify-items:center;padding:4px 0}
+.k{display:grid;justify-items:center;gap:9px;border-radius:50%}
+.kc{width:74px;height:74px;border-radius:50%;background:var(--key);color:#d9d8d2;display:grid;place-items:center;position:relative;
+ box-shadow:0 3px 0 #1d1c1a,0 4px 8px #00000026;transition:transform .09s,box-shadow .09s,background .2s}
+.kc .gl{width:20px;height:20px}
+.k b{font-size:12.5px;font-weight:500;color:var(--mut);transition:color .2s}
+.k::before{content:"";width:6px;height:6px;border-radius:50%;background:#c9c8c2;margin-bottom:-2px;transition:background .2s}
+.k.work::before{background:var(--acc);animation:bl .5s steps(2) infinite}
+.k.done::before{background:var(--ink)}
+.k.work b{color:var(--ink)}
+.k.work .kc{background:var(--keyhi);color:#fff}
+.k.big .kc{background:#1f1e1c}
+.k.press .kc,.k:active .kc{transform:translateY(3px);box-shadow:0 0 0 #1d1c1a,0 1px 2px #00000026}
+.ctl{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;margin-top:auto}
+.sp{width:64px;height:64px;justify-self:center;border-radius:50%;background:#d6d5cf;color:var(--ink);display:grid;place-items:center;font-size:12px;
+ box-shadow:0 3px 0 #b5b4ad;transition:transform .09s,box-shadow .09s,background .15s}
+.sp:active{transform:translateY(3px);box-shadow:none}
+.sp.on{background:var(--ink);color:#e8e7e2;box-shadow:0 3px 0 #000}
+.run{height:68px;border-radius:34px;background:var(--acc);color:var(--ink);font-size:16.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;
+ box-shadow:0 3px 0 #b88700,0 4px 10px #00000020;transition:transform .09s,box-shadow .09s,background .2s}
+.run:active{transform:translateY(3px);box-shadow:0 0 0 #b88700}
+.eq{width:16px;height:8px;border-top:2.5px solid currentColor;border-bottom:2.5px solid currentColor}
+[data-state=run] .run{background:#d6d5cf;box-shadow:0 3px 0 #b5b4ad;cursor:default}
+[data-state=run] .eq{animation:bl .7s steps(2) infinite}
+
+.scrim{background:#1f1f1d59}
+.sheet{background:var(--body);color:var(--ink);border-radius:26px 26px 0 0}
+.rs-h{margin:0 0 14px}
+.rs-h{display:block;background:var(--bez);border-radius:16px;padding:9px}
+.rs-t,.rs-m{background:var(--lcd);color:var(--lcdk)}
+.rs-t{display:flex;justify-content:flex-start;border-radius:8px 8px 0 0;padding:16px 14px 8px;font-size:34px;box-shadow:inset 0 2px 3px #0000002b}
+.rs-m{display:flex;justify-content:space-between;align-items:center;border-radius:0 0 8px 8px;padding:6px 14px 12px;font-size:11px}
+.rs-m small{font-size:12.5px;order:-1}
+.rs-l{margin-bottom:14px}
+.rs-l li{display:flex;align-items:center;gap:14px;height:56px;border-bottom:1px solid #1f1f1d1a;padding:0 4px}
+.rs-g{width:36px;height:36px;padding:10px;border-radius:50%;background:var(--key);color:#e8e7e2;flex:none}
+.rs-l b{font-weight:500;flex:1}
+.rs-l span:last-child{color:var(--mut)}
+.rs-a{display:grid;grid-template-columns:1.7fr 1fr;gap:10px}
+.btn{height:58px;border-radius:29px;font-size:16px;font-weight:600}
+.btn.pri{background:var(--acc);box-shadow:0 3px 0 #b88700}
+.btn.sec{background:#d6d5cf;box-shadow:0 3px 0 #b5b4ad;font-weight:500}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.wide{width:100%}
+.sn{gap:14px;padding:16px 0 4px}
+.sn-g{width:80px;height:80px;padding:22px;border-radius:50%;background:var(--acc);color:var(--ink);box-shadow:0 3px 0 #b88700;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}}
+.sn-t{font-size:22px}
+.sn p{color:var(--mut);margin-bottom:8px}
+.cd-h{display:flex;gap:16px;align-items:center;margin:0 2px 16px}
+.cd-g{width:64px;height:64px;padding:20px;border-radius:50%;background:var(--key);color:#e8e7e2;box-shadow:0 3px 0 #1d1c1a}
+.cd-h h3{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.cd-h p{color:var(--mut)}
+.cd-t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cd-t li{border-radius:99px;padding:8px 14px;font-size:14px;background:#d6d5cf}
+.cd-s{display:flex;justify-content:space-between;padding:14px 2px;margin-bottom:10px;border-top:1px solid #1f1f1d1a;color:var(--mut);font-size:14px}
+.cd-s span:first-child{color:var(--ink);font-weight:500}
+@media(max-width:360px){.kc{width:66px;height:66px}.pad{gap:18px 0}}
+@media(min-width:700px){.dev{padding-top:48px;min-height:auto;height:min(100dvh,880px)}}
+</style>
+</head>
+<body>
+<main class="dev">
+ <header class="top"><span class="wm">alfred<span>Lumière</span></span></header>
+ <div class="bz" aria-live="polite">
+  <div class="lcd">
+   <div class="an" id="an" aria-hidden="true"></div>
+   <div class="fig" id="fig"></div>
+   <div class="ln" id="ln"></div>
+  </div>
+ </div>
+ <section class="pad" id="pad" aria-label="Агенты"></section>
+ <div class="ctl">
+  <button class="sp" id="sp" aria-pressed="false" aria-label="Скорость ×2"></button>
+  <button class="run" id="run"><i class="eq"></i><span class="lbl">Запустить</span></button>
+ </div>
+</main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Детали"><div id="sbody"></div></div>
+<canvas class="fx" id="fx"></canvas>
+<script>
+/* Альфред — общий движок демо: сценарий, время, Telegram, листы.
+   Вид (window.V) рисует сцену. Сценарий не менять. */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* ---------- точечный шрифт 5×7 (кириллица, цифры, знаки) ---------- */
+const F={
+'0':['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'],
+'1':['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],
+'2':['.###.','#...#','....#','...#.','..#..','.#...','#####'],
+'3':['#####','...#.','..#..','...#.','....#','#...#','.###.'],
+'4':['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],
+'5':['#####','#....','####.','....#','....#','#...#','.###.'],
+'6':['..##.','.#...','#....','####.','#...#','#...#','.###.'],
+'7':['#####','....#','...#.','..#..','.#...','.#...','.#...'],
+'8':['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],
+'9':['.###.','#...#','#...#','.####','....#','...#.','.##..'],
+':':['.','.','#','.','#','.','.'],
+'.':['.','.','.','.','.','.','#'],
+',':['..','..','..','..','..','.#','#.'],
+' ':['..','..','..','..','..','..','..'],
+'_':['.....','.....','.....','.....','.....','.....','.....'],
+'/':['....#','...#.','...#.','..#..','.#...','.#...','#....'],
+'%':['##..#','##.#.','...#.','..#..','.#...','.#.##','#..##'],
+'+':['.....','..#..','..#..','#####','..#..','..#..','.....'],
+'-':['.....','.....','.....','#####','.....','.....','.....'],
+'×':['.....','#...#','.#.#.','..#..','.#.#.','#...#','.....'],
+'€':['..###','.#...','####.','.#...','####.','.#...','..###'],
+'А':['.###.','#...#','#...#','#####','#...#','#...#','#...#'],
+'Б':['#####','#....','#....','####.','#...#','#...#','####.'],
+'В':['####.','#...#','#...#','####.','#...#','#...#','####.'],
+'Г':['#####','#....','#....','#....','#....','#....','#....'],
+'Д':['.###.','.#.#.','.#.#.','.#.#.','.#.#.','#####','#...#'],
+'Е':['#####','#....','#....','####.','#....','#....','#####'],
+'Ж':['#.#.#','#.#.#','.###.','..#..','.###.','#.#.#','#.#.#'],
+'З':['.###.','#...#','....#','..##.','....#','#...#','.###.'],
+'И':['#...#','#...#','#..##','#.#.#','##..#','#...#','#...#'],
+'К':['#...#','#..#.','#.#..','##...','#.#..','#..#.','#...#'],
+'Л':['..###','.#..#','.#..#','.#..#','.#..#','.#..#','#...#'],
+'М':['#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#'],
+'Н':['#...#','#...#','#...#','#####','#...#','#...#','#...#'],
+'О':['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],
+'П':['#####','#...#','#...#','#...#','#...#','#...#','#...#'],
+'Р':['####.','#...#','#...#','####.','#....','#....','#....'],
+'С':['.###.','#...#','#....','#....','#....','#...#','.###.'],
+'Т':['#####','..#..','..#..','..#..','..#..','..#..','..#..'],
+'У':['#...#','#...#','#...#','.####','....#','#...#','.###.'],
+'Ф':['..#..','.###.','#.#.#','#.#.#','#.#.#','.###.','..#..'],
+'Х':['#...#','#...#','.#.#.','..#..','.#.#.','#...#','#...#'],
+'Ц':['#..#.','#..#.','#..#.','#..#.','#..#.','#####','....#'],
+'Ч':['#...#','#...#','#...#','.####','....#','....#','....#'],
+'Ш':['#.#.#','#.#.#','#.#.#','#.#.#','#.#.#','#.#.#','#####'],
+'Ы':['#...#','#...#','#...#','##..#','#.#.#','#.#.#','##..#'],
+'Ь':['#....','#....','#....','####.','#...#','#...#','####.'],
+'Э':['.###.','#...#','....#','..###','....#','#...#','.###.'],
+'Ю':['#..#.','#.#.#','#.#.#','###.#','#.#.#','#.#.#','#..#.'],
+'Я':['.####','#...#','#...#','.####','..#.#','.#..#','#...#'],
+'A':0,'B':0,'E':0,'H':0,'K':0,'M':0,'O':0,'P':0,'C':0,'T':0,'X':0,
+'L':['#....','#....','#....','#....','#....','#....','#####'],
+'F':['#####','#....','#....','####.','#....','#....','#....'],
+'R':['####.','#...#','#...#','####.','#.#..','#..#.','#...#'],
+'D':['####.','#...#','#...#','#...#','#...#','#...#','####.']
+};
+'ABEHKMOPCTX'.split('').forEach((c,i)=>F[c]=F['АВЕНКМОРСТХ'[i]]);
+/* dm(text,{ghost}) → SVG из точек; высота = 1em × 7/7, ширину задаёт viewBox */
+function dm(t,o={}){
+ t=String(t).toUpperCase();let x=0,dots='',off='';
+ for(const ch of t){const g=F[ch]||F[' '];const w=g[0].length;
+  g.forEach((r,y)=>{for(let i=0;i<w;i++){const c=`<circle cx="${x+i+.5}" cy="${y+.5}" r=".4"/>`;if(r[i]==='#')dots+=c;else if(o.ghost)off+=c}});
+  x+=w+1}
+ x=Math.max(1,x-1);
+ return `<svg class="dmx" viewBox="0 0 ${x} 7" style="aspect-ratio:${x}/7" aria-label="${t}" role="img">${off?`<g class="dmo">${off}</g>`:''}<g>${dots}</g></svg>`;
+}
+
+/* ---------- знаки агентов 7×7 ---------- */
+const G={
+ owner:  ['..###..','..###..','..###..','.......','.#####.','#######','#######'],
+ alfred: ['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...'],
+ scout:  ['.###...','#...#..','#...#..','#...#..','.####..','....##.','.....##'],
+ maestro:['######.','#....##','#.##..#','#.....#','#.###.#','#.....#','#######'],
+ sid:    ['.......','#......','.#.....','..#....','.#.....','#..####','.......'],
+ lucius: ['.......','......#','.....#.','#...#..','.#.#...','..#....','.......'],
+ mem:    ['.......','#######','.......','#######','.......','#######','.......'],
+ check:  ['.......','......#','.....#.','#...#..','.#.#...','..#....','.......']
+};
+function glyph(k,o={}){
+ let d='',off='';G[k].forEach((r,y)=>{for(let i=0;i<7;i++){const c=`<circle cx="${i+.5}" cy="${y+.5}" r=".4"/>`;if(r[i]==='#')d+=c;else if(o.ghost)off+=c}});
+ return `<svg class="gl" viewBox="0 0 7 7" aria-hidden="true">${off?`<g class="dmo">${off}</g>`:''}<g>${d}</g></svg>`;
+}
+
+const AG={
+ owner:{n:'Ты'},
+ alfred:{n:'Альфред',role:'Главный',tags:['Задачи','Календарь','Почта']},
+ scout:{n:'Скаут',role:'Разведка',tags:['Поиск','Отзывы','Конкуренты']},
+ maestro:{n:'Маэстро',role:'Клиенты',tags:['КП','Сметы','Счета']},
+ sid:{n:'Сид',role:'Код',tags:['Прототипы','Тесты']},
+ lucius:{n:'Люциус',role:'Качество',tags:['Проверка','Уроки']},
+ mem:{n:'Память',role:'Obsidian',tags:['Клиенты','Проекты','Уроки']}
+};
+const PH=['Приём','Разведка','Работа','Проверка','Итог'];
+
+/* ---------- Telegram ---------- */
+const tg=window.Telegram&&window.Telegram.WebApp;
+const inTG=!!(tg&&tg.initData);
+const can=v=>{try{return inTG&&tg.isVersionAtLeast(v)}catch(e){return false}};
+const hap=t=>{if(!can('6.1'))return;try{const h=tg.HapticFeedback;t==='ok'?h.notificationOccurred('success'):t==='sel'?h.selectionChanged():h.impactOccurred(t||'light')}catch(e){}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function start(V){
+ const bg=getComputedStyle(document.documentElement).getPropertyValue('--tg').trim();
+ if(inTG){try{tg.ready();tg.expand();
+  if(can('6.1')&&bg){tg.setHeaderColor(bg);tg.setBackgroundColor(bg)}
+  if(can('7.10')&&bg)tg.setBottomBarColor(bg);
+  if(can('7.7'))tg.disableVerticalSwipes()}catch(e){}}
+
+ let speed=1,run=0,acts=0,tick=0,agT=0,last=0;
+ const per={},now={};
+ V.init();
+
+ const wait=ms=>{const id=run;return new Promise((r,j)=>setTimeout(()=>id===run?r():j(0),ms/speed))};
+ const fmt=s=>{s=Math.floor(s);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+ const st=(k,l='',c='')=>{now[k]=l;V.state(k,l,c)};
+ const ev=(a,b,txt,fig)=>{acts++;per[a]=(per[a]||0)+1;V.log({t:fmt(agT),a,b,txt,fig,n:acts})};
+ const ph=(i,s)=>V.phase(i,s);
+ async function send(a,b){V.wire(a,b,1000/speed);await wait(1000);V.hit(b);hap('light')}
+ async function work(k,list,ms){for(const t of list){st(k,t,'work');await wait(ms)}}
+
+ async function scenario(){
+  ph(0,'run');ev('owner','alfred','голосовое 0:14','0:14');
+  await send('owner','alfred');await work('alfred',['слушает','думает'],800);
+  ev('alfred',null,'план из 4 шагов','4');
+  await send('alfred','mem');st('mem','читает','work');await wait(600);await send('mem','alfred');st('mem');
+  ev('alfred',null,'созвон пт 14:00','14:00');await wait(700);
+  ph(0,'ok');ph(1,'run');st('alfred','ведёт','work');
+  ev('alfred','scout','разведка');await send('alfred','scout');
+  await work('scout',['сайт','отзывы','конкуренты'],850);
+  ev('scout',null,'212 отзывов, 3 конкурента','212');await send('scout','alfred');st('scout','готово','done');
+  ph(1,'ok');ph(2,'run');
+  ev('alfred',['maestro','sid'],'КП и прототип','2');
+  await Promise.all([send('alfred','maestro'),send('alfred','sid')]);
+  await Promise.all([
+   (async()=>{await work('maestro',['пишет КП'],900);
+    ev('maestro','scout','госпрограмма?');await send('maestro','scout');
+    await work('scout',['проверяет'],800);await send('scout','maestro');ev('scout',null,'70% платит государство','70%');st('scout','готово','done');
+    await work('maestro',['смета'],900);ev('maestro',null,'КП €6 400','€6400');await send('maestro','alfred');st('maestro','готово','done')})(),
+   (async()=>{await work('sid',['код','тесты 12/24','тесты 24/24'],950);ev('sid',null,'прототип, тесты 24/24','24/24');await send('sid','alfred');st('sid','готово','done')})()
+  ]);
+  ph(2,'ok');ph(3,'run');
+  ev('alfred','lucius','проверка');await send('alfred','lucius');
+  await work('lucius',['правила','цены','тон'],800);
+  ev('lucius',null,'дописал срок запуска','+1');await send('lucius','mem');st('mem','урок','work');await wait(500);st('mem','урок','done');
+  await send('lucius','alfred');st('lucius','готово','done');
+  ph(3,'ok');ph(4,'run');await work('alfred',['собирает'],800);
+  ev('alfred','owner','готово','4');await send('alfred','owner');st('alfred','ждёт тебя','done');
+  ph(4,'ok');clearInterval(tick);hap('ok');await wait(450);result();
+ }
+
+ const btn=$('#run'),sp=$('#sp');
+ function setState(s){document.body.dataset.state=s;V.run&&V.run(s);
+  btn.querySelector('.lbl').textContent=s==='run'?'Работают':s==='done'?'Ещё раз':'Запустить'}
+ function reset(){
+  run++;clearInterval(tick);acts=0;agT=0;Object.keys(per).forEach(k=>delete per[k]);
+  Object.keys(AG).forEach(k=>st(k));for(let i=0;i<5;i++)ph(i,'');V.reset();V.clock(fmt(0));
+ }
+ sp.onclick=()=>{speed=speed===1?2:1;sp.setAttribute('aria-pressed',speed===2);sp.classList.toggle('on',speed===2);V.speed&&V.speed(speed);hap('sel')};
+ btn.onclick=async()=>{
+  if(document.body.dataset.state==='run')return;
+  reset();setState('run');hap('medium');
+  last=performance.now();tick=setInterval(()=>{const t=performance.now();agT+=(t-last)/1000*speed*5;last=t;V.clock(fmt(agT))},100);
+  try{await scenario();setState('done')}catch(e){if(e!==0)console.error(e)}
+ };
+ setState('idle');V.clock(fmt(0));
+
+ /* ---------- лист ---------- */
+ const sheet=$('#sheet'),scrim=$('#scrim'),body=$('#sbody');let back=null;
+ function open(h,cls){body.innerHTML=h;sheet.className='sheet on '+(cls||'');scrim.classList.add('on');back=document.activeElement;
+  sheet.style.transform='';const f=sheet.querySelector('button');f&&f.focus({preventScroll:true});
+  if(can('6.1')){tg.BackButton.show()}}
+ function close(){sheet.classList.remove('on');scrim.classList.remove('on');if(can('6.1'))tg.BackButton.hide();back&&back.focus&&back.focus({preventScroll:true})}
+ if(can('6.1'))tg.BackButton.onClick(close);
+ scrim.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ /* свайп вниз закрывает */
+ let y0=null,dy=0;
+ sheet.addEventListener('pointerdown',e=>{if(sheet.scrollTop>0||e.target.closest('button'))return;y0=e.clientY;dy=0;sheet.style.transition='none'});
+ addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform=`translate(-50%,${dy}px)`});
+ addEventListener('pointerup',()=>{if(y0===null)return;y0=null;sheet.style.transition='';sheet.style.transform='';if(dy>90)close()});
+
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(b&&AG[b.dataset.ag].role){hap('light');card(b.dataset.ag)}});
+ function card(k){const v=AG[k];const s=now[k];
+  open(`<div class="cd-h"><div class="cd-g">${glyph(k,{ghost:1})}</div><div><h3>${v.n}</h3><p>${v.role}</p></div></div>
+  <ul class="cd-t">${v.tags.map(t=>`<li>${t}</li>`).join('')}</ul>
+  ${s||per[k]?`<div class="cd-s"><span>${s||'—'}</span><span>${per[k]||0} ${plural(per[k]||0)}</span></div>`:''}
+  <button class="btn sec wide" data-x>Закрыть</button>`,'card');
+  body.querySelector('[data-x]').onclick=close}
+ function plural(n){return n%10===1&&n%100!==11?'шаг':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'шага':'шагов'}
+ function result(){
+  const R=[['maestro','КП и смета','€6 400'],['sid','Прототип','24/24'],['scout','Бриф','212 отзывов'],['alfred','Созвон','пт 14:00']];
+  open(`<div class="rs"><div class="rs-h"><span class="rs-t">${dm('ГОТОВО')}</span><span class="rs-m">${dm(fmt(agT))}<small>${acts} ${plural(acts)}</small></span></div>
+  <ul class="rs-l">${R.map((r,i)=>`<li style="--i:${i}"><span class="rs-g">${glyph(r[0])}</span><b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
+  <div class="rs-a"><button class="btn pri" id="send">Отправить</button><button class="btn sec" id="later">Позже</button></div></div>
+  <div class="sn"><div class="sn-g">${glyph('check')}</div><div class="sn-t">${dm('ОТПРАВЛЕНО')}</div><p>Lumière</p><button class="btn sec wide" data-x>Закрыть</button></div>`,'result');
+  $('#send').onclick=()=>{sheet.classList.add('sent');burst();hap('ok');body.querySelector('[data-x]').focus({preventScroll:true})};
+  $('#later').onclick=close;body.querySelector('[data-x]').onclick=close;
+ }
+ function burst(){
+  if(reduce)return;const c=$('#fx'),x=c.getContext('2d'),r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;x.setTransform(r,0,0,r,0,0);
+  const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim(),acc=cs.getPropertyValue('--acc').trim();
+  const o=sheet.querySelector('.sn-g').getBoundingClientRect(),cx=o.left+o.width/2,cy=o.top+o.height/2;
+  const P=Array.from({length:70},()=>{const a=Math.random()*Math.PI*2,s=Math.random()*7+3;return{x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,z:Math.random()<.4?acc:ink}});
+  let f=0;(function d(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vx*=.95;p.vy=p.vy*.95+.3;p.x+=p.vx;p.y+=p.vy;x.globalAlpha=Math.max(0,1-f/70);x.fillStyle=p.z;x.beginPath();x.arc(Math.round(p.x/5)*5,Math.round(p.y/5)*5,2,0,7);x.fill()});if(++f<70)requestAnimationFrame(d);else x.clearRect(0,0,innerWidth,innerHeight)})();
+ }
+}
+window.Alfred={dm,glyph,AG,PH,start,reduce};
+})();
+</script>
+<script>
+(()=>{
+const {dm,glyph,AG,PH}=Alfred,$=s=>document.querySelector(s);
+const KEYS=['alfred','scout','maestro','sid','lucius','mem'];let tok=0,clk='00:00';
+const fig=v=>$('#fig').innerHTML=dm(String(v).padStart(5,'_'),{ghost:1});
+const press=k=>{const n=$('#k-'+k);if(!n)return;n.classList.add('press');setTimeout(()=>n.classList.remove('press'),140)};
+window.V={
+ init(){
+  $('#pad').innerHTML=KEYS.map(k=>`<button class="k${k==='alfred'?' big':''}" id="k-${k}" data-ag="${k}"><span class="kc">${glyph(k)}</span><b>${AG[k].n}</b></button>`).join('');
+  $('#an').innerHTML=PH.map(p=>`<span>${p.toLowerCase()}</span>`).join('');
+  $('#sp').innerHTML=`<span style="font-size:12px;display:block;height:12px">${dm('×2')}</span>`;
+  fig('0');$('#ln').innerHTML='<p>Lumière: бот для броней</p>';
+ },
+ state(k,l,c){const n=$('#k-'+k);if(!n)return;n.classList.remove('work','done');c&&n.classList.add(c)},
+ wire(a,b,dur){press(a);const id=tok;setTimeout(()=>{if(id===tok)press(b)},dur*.85)},
+ hit(){},
+ log({t,a,b,txt,fig:f}){if(f)fig(f);
+  const g=x=>Array.isArray(x)?x.map(glyph).join(''):glyph(x);
+  $('#ln').innerHTML=`${glyph(a)}${b?`<i></i>${g(b)}`:''}<p>${txt}</p><span class="t">${dm(t)}</span>`},
+ phase(i,s){$('#an').children[i].className=s},
+ clock(t){clk=t},
+ reset(){tok++;fig('0')}
+};
+Alfred.start(V);
+})();
+</script>
+</body>
+</html>
