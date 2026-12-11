@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f6">
-<title>Alfred</title>
+<title>AMS System</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%231a1a1a%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22 fill=%22%23ff4a1c%22/%3E%3C/svg%3E">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,7 @@ h2,h3,p{margin:0}
 @keyframes rsin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.sn .rs-a{width:100%}
 </style>
 <style>
 /* v4-A · DAY — Linear / Apple light. The deal is an issue, agents are
@@ -52,6 +53,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 "Inter Tight",-apple-s
 .bar i.run::after{background:var(--acc);transform:scaleX(.5);animation:grow 1.6s var(--ease) infinite alternate}
 .bar i.ok::after{transform:scaleX(1)}
 @keyframes grow{to{transform:scaleX(.9)}}
+.clk{font-size:12.5px;font-weight:500;color:var(--mut);min-width:40px}
 .pg b{font-size:13px;font-weight:500;min-width:84px;text-align:right}
 .pg b span{color:var(--mut);font-weight:400;margin-right:6px}
 .ls{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 0}
@@ -140,10 +142,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 "Inter Tight",-apple-s
 <main class="app">
  <header class="hd">
   <span class="av" id="av"></span>
-  <div><h1>Lumière</h1><p>Booking bot</p></div>
+  <h1>AMS System</h1>
   <button class="seg sp" id="sp" aria-pressed="false" aria-label="Double speed"><span class="s1">1×</span><span class="s2">2×</span></button>
  </header>
- <div class="pg"><div class="bar" id="bar" aria-hidden="true"></div><b id="pn"><span>0/5</span>Ready</b></div>
+ <div class="pg"><span class="clk" id="clock">00:00</span><div class="bar" id="bar" aria-hidden="true"></div><b id="pn"><span>0/5</span>Ready</b></div>
  <section class="ls" id="ls" aria-label="Agents"><svg class="w" id="w" aria-hidden="true"></svg></section>
  <div class="lg" id="lg" aria-live="polite"></div>
  <button class="run" id="run"><i class="led"></i><span class="lbl">Start</span></button>
@@ -203,35 +205,58 @@ function start(V){
  const st=(k,l='',c='')=>{now[k]=l;V.state(k,l,c)};
  const ev=(a,b,txt)=>{acts++;per[a]=(per[a]||0)+1;V.log({t:fmt(agT),a,b,txt,n:acts})};
  const ph=(i,s)=>V.phase(i,s);
- async function send(a,b){V.wire(a,b,1000/speed);await wait(1000);V.hit(b);hap('light')}
- async function work(k,list,ms){for(const t of list){st(k,t,'work');await wait(ms)}}
+ const HOP=1600;
+ async function send(a,b){V.wire(a,b,HOP/speed);await wait(HOP);V.hit(b);hap('light')}
+ /* steps: [label, ms, event line?] — event fires when the step finishes */
+ async function work(k,list){for(const [t,ms,e] of list){st(k,t,'work');await wait(ms);if(e)ev(k,null,e)}}
 
  async function scenario(){
+  /* ≈ 5 min at 1× */
   ph(0,'run');ev('owner','alfred','Voice note, 0:14');
-  await send('owner','alfred');await work('alfred',['Listening','Thinking'],800);
-  ev('alfred',null,'Plan: 4 steps');
-  await send('alfred','mem');st('mem','Reading','work');await wait(600);await send('mem','alfred');st('mem');
-  ev('alfred',null,'Call booked, Fri 2:00 PM');await wait(700);
+  await send('owner','alfred');
+  await work('alfred',[['Listening',8000],['Transcribing',6000,'Lead: Lumière café, booking bot'],['Thinking',8000,'Plan: 4 steps']]);
+  await wait(2000);
+  await send('alfred','mem');
+  await work('mem',[['Searching',4000],['Reading',4000,'No past projects with Lumière']]);
+  await send('mem','alfred');st('mem');
+  await work('alfred',[['Scheduling',4000,'Call booked, Fri 2:00 PM']]);
+  await wait(4000);
+
   ph(0,'ok');ph(1,'run');st('alfred','Leading','work');
   ev('alfred','scout','Research');await send('alfred','scout');
-  await work('scout',['Website','Reviews','Competitors'],850);
-  ev('scout',null,'212 reviews, 3 competitors');await send('scout','alfred');st('scout','Done','done');
+  await work('scout',[['Website',11000,'Site: no online booking'],['Reviews',12000,'212 reviews, 4.6 average'],
+   ['Competitors',12000,'3 competitors nearby'],['Pricing',10000,'Competitor bots from €4,000'],['Summary',8000,'Brief ready']]);
+  await send('scout','alfred');st('scout','Done','done');
+  await wait(4000);
+
   ph(1,'ok');ph(2,'run');
   ev('alfred',['maestro','sid'],'Proposal and prototype');
   await Promise.all([send('alfred','maestro'),send('alfred','sid')]);
   await Promise.all([
-   (async()=>{await work('maestro',['Writing'],900);
+   (async()=>{
+    await work('maestro',[['Outline',14000,'Outline: 5 sections'],['Scope',16000,'Scope: bookings and reminders'],['Estimate',18000,'Estimate: €6,400']]);
     ev('maestro','scout','State funding?');await send('maestro','scout');
-    await work('scout',['Checking'],800);await send('scout','maestro');ev('scout',null,'70% state-funded');st('scout','Done','done');
-    await work('maestro',['Estimate'],900);ev('maestro',null,'Proposal, €6,400');await send('maestro','alfred');st('maestro','Done','done')})(),
-   (async()=>{await work('sid',['Coding','Tests 12/24','Tests 24/24'],950);ev('sid',null,'Prototype, tests 24/24');await send('sid','alfred');st('sid','Done','done')})()
+    await work('scout',[['Checking',12000,'70% state-funded']]);await send('scout','maestro');st('scout','Done','done');
+    await work('maestro',[['State funding',14000,'Funding added to proposal'],['PDF',14000,'Proposal PDF, €6,400']]);
+    await send('maestro','alfred');st('maestro','Done','done')})(),
+   (async()=>{
+    await work('sid',[['Scaffold',12000,'Project scaffolded'],['Booking flow',16000,'Booking flow works'],['Telegram',12000,'Telegram bot connected'],
+     ['WhatsApp',12000,'WhatsApp connected'],['Tests 6/24',6000],['Tests 12/24',6000],['Tests 18/24',6000],['Tests 24/24',6000,'Tests 24/24'],
+     ['Preview',14000,'Prototype preview ready']]);
+    await send('sid','alfred');st('sid','Done','done')})()
   ]);
+  await wait(4000);
+
   ph(2,'ok');ph(3,'run');
   ev('alfred','lucius','Review');await send('alfred','lucius');
-  await work('lucius',['Rules','Pricing','Tone'],800);
-  ev('lucius',null,'Added launch date');await send('lucius','mem');st('mem','Lesson','work');await wait(500);st('mem','Saved','done');
+  await work('lucius',[['Rules',12000,'Rules: all good'],['Prices',12000,'Prices match estimate'],['Tone',11000,'Tone: 2 lines softened'],['Timeline fix',12000,'Added launch date']]);
+  await send('lucius','mem');
+  await work('mem',[['Lesson',5000,'Lesson saved']]);st('mem','Saved','done');
   await send('lucius','alfred');st('lucius','Done','done');
-  ph(3,'ok');ph(4,'run');await work('alfred',['Wrapping up'],800);
+  await wait(4000);
+
+  ph(3,'ok');ph(4,'run');
+  await work('alfred',[['Wrapping up',20000,'Package ready'],['Final check',6000]]);
   ev('alfred','owner','Ready for you');await send('alfred','owner');st('alfred','Waiting for you','done');
   ph(4,'ok');clearInterval(tick);hap('ok');await wait(450);result();
  }
@@ -247,10 +272,12 @@ function start(V){
  btn.onclick=async()=>{
   if(document.body.dataset.state==='run')return;
   reset();setState('run');hap('medium');
-  last=performance.now();tick=setInterval(()=>{const t=performance.now();agT+=(t-last)/1000*speed*5;last=t;V.clock(fmt(agT))},100);
+  last=performance.now();tick=setInterval(()=>{const t=performance.now();agT+=(t-last)/1000*speed;last=t;V.clock(fmt(agT))},100);
   try{await scenario();setState('done')}catch(e){if(e!==0)console.error(e)}
  };
  setState('idle');V.clock(fmt(0));
+ /* autostart: the office is already busy when the app opens */
+ setTimeout(()=>{if(document.body.dataset.state==='idle')btn.onclick()},700);
 
  /* ---------- sheet ---------- */
  const sheet=$('#sheet'),scrim=$('#scrim'),body=$('#sbody');let back=null;
@@ -278,9 +305,10 @@ function start(V){
   open(`<div class="rs"><div class="rs-h"><h2>Done</h2><span class="rs-m"><span>${fmt(agT)}</span><span>${steps(acts)}</span></span></div>
   <ul class="rs-l">${R.map((r,i)=>`<li style="--i:${i}"><span class="rs-g">${icon(r[0])}</span><b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
   <div class="rs-a"><button class="btn pri" id="send">Send</button><button class="btn sec" id="later">Later</button></div></div>
-  <div class="sn"><div class="sn-g">${icon('check')}</div><h2>Sent</h2><p>to Lumière</p><button class="btn sec wide" data-x>Close</button></div>`,'result');
+  <div class="sn"><div class="sn-g">${icon('check')}</div><h2>Sent</h2><p>to Lumière</p><div class="rs-a"><button class="btn pri" data-again>Run again</button><button class="btn sec" data-x>Close</button></div></div>`,'result');
   $('#send').onclick=()=>{sheet.classList.add('sent');hap('ok');body.querySelector('[data-x]').focus({preventScroll:true})};
   $('#later').onclick=close;body.querySelector('[data-x]').onclick=close;
+  body.querySelector('[data-again]').onclick=()=>{close();btn.onclick()};
  }
 }
 window.Alfred={icon,AG,PH,start};
@@ -329,7 +357,7 @@ window.V={
  phase(i,s){$('#bar').children[i].className=s;ph[i]=s;
   const n=ph.filter(x=>x==='ok').length,cur=ph.indexOf('run');
   $('#pn').innerHTML=`<span>${n}/5</span>${cur>=0?PH[cur]:n===5?'Complete':'Ready'}`},
- clock(){},
+ clock(t){$('#clock').textContent=t},
  reset(){tok++;$('#rt')&&($('#rt').innerHTML='');log=[];renderLog()}
 };
 Alfred.start(V);
