@@ -248,7 +248,7 @@ function start(V){
   if(can('7.7'))tg.disableVerticalSwipes()}catch(e){}}
 
  /* run speed; ?fast=N for internal checks */
- let speed=Math.min(50,Math.max(1,+new URLSearchParams(location.search).get('fast')||1)),run=0,acts=0,tick=0,agT=0,last=0;
+ let speed=Math.min(50,Math.max(1,+new URLSearchParams(location.search).get('fast')||1)),run=0,acts=0,tick=0,agT=0,last=0,pend=false,autoT=0,loopT=0;
  const per={},now={};
  V.init();
 
@@ -323,25 +323,29 @@ function start(V){
   Object.keys(AG).forEach(k=>st(k));for(let i=0;i<5;i++)ph(i,'');V.reset();V.clock(fmt(0));
  }
  const go=async()=>{
+  clearTimeout(loopT);clearTimeout(autoT);pend=false;if(sheet.classList.contains('result'))close();
   reset();setState('run');hap('medium');
   last=performance.now();tick=setInterval(()=>{const t=performance.now();agT+=(t-last)/1000*speed;last=t;V.clock(fmt(agT))},100);
   try{await scenario();setState('done')}catch(e){if(e!==0)console.error(e)}
  };
  btn.onclick=()=>{const s=document.body.dataset.state;if(s==='done')result();};
  setState('idle');V.clock(fmt(0));
+ /* the office keeps working: next task starts shortly after the last one is closed */
+ function after(){if(!pend)return;pend=false;clearTimeout(autoT);clearTimeout(loopT);loopT=setTimeout(go,jit(2600)/speed)}
  /* autostart: the office is already busy when the app opens */
  setTimeout(go,500);
 
  /* ---------- sheet ---------- */
  const sheet=$('#sheet'),scrim=$('#scrim'),body=$('#sbody');let back=null;
- function open(h,cls){body.innerHTML=h;sheet.className='sheet on '+(cls||'');scrim.classList.add('on');back=document.activeElement;
+ function open(h,cls){if(cls!=='result')clearTimeout(autoT);body.innerHTML=h;sheet.className='sheet on '+(cls||'');scrim.classList.add('on');back=document.activeElement;
   sheet.style.transform='';const f=sheet.querySelector('button');f&&f.focus({preventScroll:true});
   if(can('6.1'))tg.BackButton.show()}
- function close(){sheet.classList.remove('on');scrim.classList.remove('on');if(can('6.1'))tg.BackButton.hide();back&&back.focus&&back.focus({preventScroll:true})}
+ function close(){sheet.classList.remove('on');after();scrim.classList.remove('on');if(can('6.1'))tg.BackButton.hide();back&&back.focus&&back.focus({preventScroll:true})}
  if(can('6.1'))tg.BackButton.onClick(close);
  Object.assign(window.Alfred,{open,close,hap});
  scrim.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  let y0=null,dy=0;
+ sheet.addEventListener('pointerdown',()=>{if(!sheet.classList.contains('sent'))clearTimeout(autoT)});
  sheet.addEventListener('pointerdown',e=>{if(sheet.scrollTop>0||e.target.closest('button'))return;y0=e.clientY;dy=0;sheet.style.transition='none'});
  addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform=`translate(-50%,${dy}px)`});
  addEventListener('pointerup',()=>{if(y0===null)return;y0=null;sheet.style.transition='';sheet.style.transform='';if(dy>90)close()});
@@ -360,8 +364,9 @@ function start(V){
   <ul class="rs-l">${R.map((r,i)=>`<li style="--i:${i}"><span class="rs-g">${icon(r[0])}</span><b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
   <div class="rs-a"><button class="btn pri" id="send">Send</button><button class="btn sec" id="later">Later</button></div></div>
   <div class="sn"><div class="sn-g">${icon('check')}</div><h2>Sent</h2><p>to Lumière</p><button class="btn sec wide" data-x>Close</button></div>`,'result');
-  $('#send').onclick=()=>{sheet.classList.add('sent');setState('sent');V.sent&&V.sent();hap('ok');body.querySelector('[data-x]').focus({preventScroll:true})};
+  $('#send').onclick=()=>{clearTimeout(autoT);sheet.classList.add('sent');setState('sent');V.sent&&V.sent();hap('ok');body.querySelector('[data-x]').focus({preventScroll:true});autoT=setTimeout(close,2400/speed)};
   $('#later').onclick=close;body.querySelector('[data-x]').onclick=close;
+  clearTimeout(loopT);clearTimeout(autoT);pend=true;autoT=setTimeout(close,jit(7000)/speed);
  }
 }
 window.Alfred={icon,AG,PH,start,P};
@@ -458,7 +463,7 @@ for(let d=0;d<18;d++){
 }
 const live={t:'Booking bot for Lumière',ag:['alfred','scout','maestro','sid','lucius'],d:'00:00',ago:'Now',when:'Today, now',day:0,s:'Running',steps:[],res:[],out:''};
 const SC={'Done':'ok','Sent':'snt','Waiting for you':'wt','Running':'rn'};
-function hist(){const all=[live,...HIST];let last=-1,h='';
+function hist(){DONE.forEach(x=>x.ago=agoOf(x));if(live.at)live.ago=agoOf(live);const all=[live,...DONE,...HIST];let last=-1,h='';
  all.forEach((x,i)=>{if(x.day!==last){last=x.day;h+=`<li class="dh">${dayLabel(x.day)}</li>`}
   h+=`<li><button class="hr" data-h="${i}"><span class="hr-m"><b>${esc(x.t)}</b><span class="hr-s">${icons(x.ag)}<span>${x.d}</span><span>${x.ago}</span></span></span><span class="chip ${SC[x.s]}">${x.s}</span></button></li>`});
  $('#hl').innerHTML=h}
@@ -521,10 +526,18 @@ V.log=e=>{_log(e);live.steps.push([e.a,Array.isArray(e.b)?e.b[0]:e.b,e.txt]);tod
  if(e.a==='lucius')bump('cx',.5);if(e.a==='owner'){bump('ga',.4);bump('el',.3,95)}
  bump('aa',.08);bump('gw',.1);
  if(tab==='history')hist()};
-V.finished=(d,n)=>{_fin&&_fin(d,n);live.s='Waiting for you';live.d=d;
+V.finished=(d,n)=>{_fin&&_fin(d,n);live.s='Waiting for you';live.d=d;live.at=Date.now();live.ago='Just now';
  live.res=[['Proposal','€6,400'],['Prototype','24/24 tests'],['Brief','212 reviews'],['Call','Fri 2:00 PM']];live.out='Needs your approval to send';if(tab==='history')hist()};
 V.sent=()=>{_sent&&_sent();live.s='Sent';live.ago='Just now';live.out='Sent to Lumière after your approval';if(tab==='history')hist()};
 const _clock=V.clock;V.clock=t=>{_clock(t);if(live.s==='Running')live.d=t};
+/* each finished run goes to the top of History; the next one starts fresh */
+const DONE=[];const _reset=V.reset;
+const agoOf=x=>{const m=Math.floor((Date.now()-x.at)/60000);return m<1?'Just now':m<60?m+' min ago':Math.floor(m/60)+'h ago'};
+V.reset=()=>{_reset();if(live.s!=='Running'){const x={...live,steps:live.steps.slice(),res:live.res.slice(),at:live.at||Date.now()};
+  if(x.s==='Waiting for you'){x.s='Done';x.out='Package ready'}
+  {const [m,sec]=x.d.split(':').map(Number);x.d=m+'m '+sec+'s'}
+  const d=new Date(x.at);x.when='Today, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');DONE.unshift(x)}
+ Object.assign(live,{d:'00:00',ago:'Now',when:'Today, now',s:'Running',steps:[],res:[],out:'',at:0});if(tab==='history')hist()};
 
 /* ---------- ambient traffic: the map is never still ---------- */
 const AMB=[];
@@ -551,7 +564,7 @@ function show(t){tab=t;document.querySelectorAll('.pane').forEach(p=>p.hidden=p.
  if(t==='live')draw();if(t==='history')hist();if(t==='agents')agents();if(t==='limits')limits();Alfred.hap&&Alfred.hap('sel')}
 $('#tb').innerHTML=[['live','Live'],['history','History'],['agents','Agents'],['limits','Limits']].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k==='live'}"><span class="tbi">${ti(k)}${k==='live'?'<i class="dot"></i>':''}</span>${l}</button>`).join('');
 $('#tb').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
-$('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;detail(i?HIST[i-1]:live)};
+$('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;detail([live,...DONE,...HIST][i])};
 $('#rl').innerHTML=RULES.map(r=>`<li><span class="ac-i sm">${ti('lock')}</span>${r}</li>`).join('');
 setInterval(()=>{if(tab==='agents')agents()},2000);
 Alfred.start(V);
