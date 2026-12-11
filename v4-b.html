@@ -37,16 +37,55 @@ h2,h3,p{margin:0}
    soft curved connectors, a single warm accent for work in progress. */
 :root{color-scheme:dark;--tg:#09090b;--bg:#09090b;--srf:#111113;--srf2:#18181b;--line:#232327;--wire:#2a2a2f;--ink:#ededef;--mut:#8a8a93;--acc:#ff5a36;--ease:cubic-bezier(.2,0,0,1)}
 body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,system-ui,sans-serif;letter-spacing:-.01em}
-.app{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:14px;
- padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.app{max-width:460px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:12px;
+ padding:calc(12px + env(safe-area-inset-top)) 16px calc(70px + env(safe-area-inset-bottom))}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none}
+.pane[hidden]{display:none}
+.pane h2{font-size:24px;font-weight:600;letter-spacing:-.03em;margin:2px 2px 2px}
+.tb{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;background:#09090bf5;border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+.tb button{flex:1;max-width:115px;height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:500;color:#6e6e76;transition:color .15s}
+.tb button[aria-selected=true]{color:var(--ink)}
+.tbi{position:relative;width:22px;height:22px}
+.tb .dot{position:absolute;top:-1px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);display:none}
+[data-state=run] .tb .dot{display:block}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:500;white-space:nowrap;background:#1d1d21;color:var(--mut)}
+.chip.rn{background:#ff5a361f;color:var(--acc)}.chip.wt{background:#f5a5241f;color:#f5a524}.chip.snt{background:#ededef14;color:var(--ink)}
+.ics{display:inline-flex}.ics i{width:20px;height:20px;border-radius:50%;background:#222226;color:#c4c4cc;padding:4px;box-shadow:0 0 0 2px var(--bg);margin-right:-5px}
+.hl,.al{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset}
+.hl li+li,.al li+li{border-top:1px solid var(--line)}
+.hr{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:left}
+.hr-m{flex:1;display:grid;gap:6px}.hr-m b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-s{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}.hr-s .ics{margin-right:4px}
+.ac{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left}
+.ac-i{width:36px;height:36px;border-radius:11px;background:#222226;color:var(--ink);padding:9px;flex:none}
+.ac-i.sm{width:28px;height:28px;padding:6px;border-radius:9px;color:var(--mut)}
+.ac-m{flex:1;display:grid;gap:2px}.ac-m b{font-weight:500}.ac-m span{font-size:12.5px;color:var(--mut)}
+.ac-r{display:grid;justify-items:end;gap:3px;font-size:11.5px;color:var(--mut)}
+.sub{font-size:13px;font-weight:500;color:var(--mut);margin:8px 4px 0}
+.rl{display:grid;gap:2px}.rl li{display:flex;align-items:center;gap:12px;height:44px;padding:0 4px;font-size:14px}
+.lh{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);margin:0 2px}
+.lh i{width:8px;height:8px;border-radius:50%;background:#3ccf7a}.lh.warn i{background:#f5a524}
+.lc{background:var(--srf);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset;padding:14px;display:grid;gap:8px}
+.lc.row{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--mut)}
+.lc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.lc-h b{font-weight:600}
+.lr{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.lr span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.lb{display:block;height:6px;border-radius:3px;background:#1f1f23;overflow:hidden;margin-bottom:6px}
+.lb i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .6s var(--ease)}
+.lb.warn i{background:#f5a524}
+.lf{font-size:12px;color:var(--mut)}
+.dt-h{margin:0 2px 14px;display:grid;gap:8px}.dt-h h3{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.dt-h p{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut)}
+.tlv{list-style:none;margin:0 0 12px;padding:0;display:grid}
+.tlv li{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 2px;font-size:14px;border-bottom:1px solid var(--line)}
+.tl-i{display:flex;align-items:center;gap:5px;width:64px;flex:none;color:var(--mut)}.tl-i .ic{width:16px;height:16px}.tl-i .ar{font-size:11px;color:#4a4a52}
+.dt-r{background:var(--srf2);border-radius:14px;box-shadow:0 0 0 1px var(--line) inset;margin-bottom:12px}
+.dt-r li{display:flex;justify-content:space-between;height:46px;align-items:center;padding:0 14px;font-size:14px;color:var(--mut)}.dt-r li+li{border-top:1px solid var(--line)}.dt-r b{color:var(--ink);font-weight:500}
+.dt-o{font-size:13.5px;color:var(--mut);margin:0 2px 14px}
 .hd{display:flex;align-items:center;gap:12px;padding:4px 2px}
 .av{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none;padding:8px}
 .hd h1{margin:0;font-size:16px;font-weight:600}
 .hd p{font-size:13px;color:var(--mut)}
-.seg{margin-left:auto;display:flex;background:var(--srf2);border-radius:9px;padding:2px;flex:none;box-shadow:0 0 0 1px var(--line) inset}
-.seg span{height:28px;min-width:34px;display:grid;place-items:center;border-radius:7px;font-size:13px;font-weight:500;color:var(--mut);transition:background .15s var(--ease),color .15s}
-.sp:not(.on) .s1,.sp.on .s2{background:#2c2c31;color:var(--ink)}
-.st{position:relative;flex:1;min-height:380px;max-height:600px;background:var(--srf);border-radius:20px;box-shadow:0 0 0 1px var(--line) inset;overflow:hidden;
+.st{position:relative;flex:1;min-height:340px;max-height:600px;background:var(--srf);border-radius:20px;box-shadow:0 0 0 1px var(--line) inset;overflow:hidden;
  background-image:radial-gradient(circle at 1px 1px,#ffffff0d 1px,transparent 0);background-size:20px 20px}
 .st svg.w{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ed{fill:none;stroke:var(--wire);stroke-width:1.25}
@@ -93,11 +132,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,sy
 .run:active{transform:scale(.985)}
 .spin{display:none;width:14px;height:14px;border-radius:50%;border:2px solid #ffffff2e;border-top-color:var(--acc);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-[data-state=run] .spin{display:block}
-[data-state=run] .run{background:var(--srf2);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset;cursor:default}
+[data-state=idle] .spin,[data-state=run] .spin{display:block}
+[data-state=idle] .run,[data-state=run] .run,[data-state=sent] .run{background:var(--srf2);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset;cursor:default}
 
-.scrim{background:#000000a6}
-.sheet{background:var(--srf);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 0 0 1px var(--line)}
+.scrim{background:#000000a6;z-index:25}
+.sheet{z-index:26;background:var(--srf);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 0 0 1px var(--line)}
 .rs-h{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 16px}
 .rs-h h2{font-size:28px;font-weight:600;letter-spacing:-.03em}
 .rs-m{display:flex;gap:12px;font-size:13px;color:var(--mut)}
@@ -129,21 +168,26 @@ body{background:var(--bg);color:var(--ink);font:15px/1.35 Geist,-apple-system,sy
 .cd-s{display:flex;justify-content:space-between;padding:12px 2px;margin-bottom:10px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .cd-s span:first-child{color:var(--ink)}
 @media(max-width:350px){.nd{padding-right:10px}.nd b{font-size:12.5px}}
-@media(min-width:700px){.app{padding-top:40px;min-height:auto;height:min(100dvh,880px)}}
+@media(min-width:700px){.app{padding-top:28px;height:min(100dvh,880px)}}
 </style>
 </head>
 <body>
-<main class="app">
+<div class="app">
  <header class="hd">
   <span class="av" id="av"></span>
   <h1>AMS System</h1>
-  <button class="seg sp" id="sp" aria-pressed="false" aria-label="Double speed"><span class="s1">1×</span><span class="s2">2×</span></button>
  </header>
+ <main class="pane live" data-tab="live">
  <section class="st" id="st" aria-label="Agents"><svg class="w" id="w" aria-hidden="true"></svg></section>
  <div class="pg"><span class="clk" id="clock">00:00</span><div class="bar" id="bar" aria-hidden="true"></div><b id="pn"><span>0/5</span>Ready</b></div>
  <div class="fd" id="ev" aria-live="polite"></div>
- <button class="run" id="run"><i class="spin"></i><span class="lbl">Start</span></button>
-</main>
+ <button class="run" id="run"><i class="spin"></i><span class="lbl">Starting</span></button>
+ </main>
+ <section class="pane" data-tab="history" hidden><h2>History</h2><ul class="hl" id="hl"></ul></section>
+ <section class="pane" data-tab="agents" hidden><h2>Agents</h2><ul class="al" id="al"></ul><h3 class="sub">Rules</h3><ul class="rl" id="rl"></ul></section>
+ <section class="pane" data-tab="limits" hidden><h2>Limits</h2><div id="lim"></div></section>
+</div>
+<nav class="tb" id="tb" role="tablist" aria-label="Sections"></nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sbody"></div></div>
 <script>
@@ -190,19 +234,22 @@ function start(V){
   if(can('7.10')&&bg)tg.setBottomBarColor(bg);
   if(can('7.7'))tg.disableVerticalSwipes()}catch(e){}}
 
- let speed=1,run=0,acts=0,tick=0,agT=0,last=0;
+ /* speed is 1 in real use; an undocumented ?fast=N param exists only for testing */
+ let speed=Math.min(50,Math.max(1,+new URLSearchParams(location.search).get('fast')||1)),run=0,acts=0,tick=0,agT=0,last=0;
  const per={},now={};
  V.init();
 
+ /* organic timing: every pause varies, sometimes an agent thinks a bit longer */
+ const jit=ms=>ms*(.78+Math.random()*.47);
  const wait=ms=>{const id=run;return new Promise((r,j)=>setTimeout(()=>id===run?r():j(0),ms/speed))};
  const fmt=s=>{s=Math.floor(s);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
  const st=(k,l='',c='')=>{now[k]=l;V.state(k,l,c)};
  const ev=(a,b,txt)=>{acts++;per[a]=(per[a]||0)+1;V.log({t:fmt(agT),a,b,txt,n:acts})};
  const ph=(i,s)=>V.phase(i,s);
  const HOP=1600;
- async function send(a,b){V.wire(a,b,HOP/speed);await wait(HOP);V.hit(b);hap('light')}
+ async function send(a,b){const d=jit(HOP);V.wire(a,b,d/speed);await wait(d);V.hit(b);hap('light')}
  /* steps: [label, ms, event line?] — event fires when the step finishes */
- async function work(k,list){for(const [t,ms,e] of list){st(k,t,'work');await wait(ms);if(e)ev(k,null,e)}}
+ async function work(k,list){for(const [t,ms,e] of list){st(k,t,'work');await wait(jit(ms)*.94+(Math.random()<.2?1500+Math.random()*3000:0));if(e)ev(k,null,e)}}
 
  async function scenario(){
   /* ≈ 5 min at 1× */
@@ -214,14 +261,14 @@ function start(V){
   await work('mem',[['Searching',4000],['Reading',4000,'No past projects with Lumière']]);
   await send('mem','alfred');st('mem');
   await work('alfred',[['Scheduling',4000,'Call booked, Fri 2:00 PM']]);
-  await wait(4000);
+  await wait(jit(4000));
 
   ph(0,'ok');ph(1,'run');st('alfred','Leading','work');
   ev('alfred','scout','Research');await send('alfred','scout');
   await work('scout',[['Website',11000,'Site: no online booking'],['Reviews',12000,'212 reviews, 4.6 average'],
    ['Competitors',12000,'3 competitors nearby'],['Pricing',10000,'Competitor bots from €4,000'],['Summary',8000,'Brief ready']]);
   await send('scout','alfred');st('scout','Done','done');
-  await wait(4000);
+  await wait(jit(4000));
 
   ph(1,'ok');ph(2,'run');
   ev('alfred',['maestro','sid'],'Proposal and prototype');
@@ -239,7 +286,7 @@ function start(V){
      ['Preview',14000,'Prototype preview ready']]);
     await send('sid','alfred');st('sid','Done','done')})()
   ]);
-  await wait(4000);
+  await wait(jit(4000));
 
   ph(2,'ok');ph(3,'run');
   ev('alfred','lucius','Review');await send('alfred','lucius');
@@ -247,31 +294,30 @@ function start(V){
   await send('lucius','mem');
   await work('mem',[['Lesson',5000,'Lesson saved']]);st('mem','Saved','done');
   await send('lucius','alfred');st('lucius','Done','done');
-  await wait(4000);
+  await wait(jit(4000));
 
   ph(3,'ok');ph(4,'run');
   await work('alfred',[['Wrapping up',20000,'Package ready'],['Final check',6000]]);
   ev('alfred','owner','Ready for you');await send('alfred','owner');st('alfred','Waiting for you','done');
-  ph(4,'ok');clearInterval(tick);hap('ok');await wait(450);result();
+  ph(4,'ok');clearInterval(tick);hap('ok');V.finished&&V.finished(fmt(agT),acts);await wait(450);result();
  }
 
- const btn=$('#run'),sp=$('#sp');
+ const btn=$('#run');
  function setState(s){document.body.dataset.state=s;V.run&&V.run(s);
-  btn.querySelector('.lbl').textContent=s==='run'?'Working':s==='done'?'Run again':'Start'}
+  btn.querySelector('.lbl').textContent=s==='run'?'In progress':s==='done'?'Review results':s==='sent'?'Sent to Lumière':'Starting'}
  function reset(){
   run++;clearInterval(tick);acts=0;agT=0;Object.keys(per).forEach(k=>delete per[k]);
   Object.keys(AG).forEach(k=>st(k));for(let i=0;i<5;i++)ph(i,'');V.reset();V.clock(fmt(0));
  }
- sp.onclick=()=>{speed=speed===1?2:1;sp.setAttribute('aria-pressed',speed===2);sp.classList.toggle('on',speed===2);V.speed&&V.speed(speed);hap('sel')};
- btn.onclick=async()=>{
-  if(document.body.dataset.state==='run')return;
+ const go=async()=>{
   reset();setState('run');hap('medium');
   last=performance.now();tick=setInterval(()=>{const t=performance.now();agT+=(t-last)/1000*speed;last=t;V.clock(fmt(agT))},100);
   try{await scenario();setState('done')}catch(e){if(e!==0)console.error(e)}
  };
+ btn.onclick=()=>{const s=document.body.dataset.state;if(s==='done')result();};
  setState('idle');V.clock(fmt(0));
  /* autostart: the office is already busy when the app opens */
- setTimeout(()=>{if(document.body.dataset.state==='idle')btn.onclick()},700);
+ setTimeout(go,500);
 
  /* ---------- sheet ---------- */
  const sheet=$('#sheet'),scrim=$('#scrim'),body=$('#sbody');let back=null;
@@ -280,6 +326,7 @@ function start(V){
   if(can('6.1'))tg.BackButton.show()}
  function close(){sheet.classList.remove('on');scrim.classList.remove('on');if(can('6.1'))tg.BackButton.hide();back&&back.focus&&back.focus({preventScroll:true})}
  if(can('6.1'))tg.BackButton.onClick(close);
+ Object.assign(window.Alfred,{open,close,hap});
  scrim.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  let y0=null,dy=0;
  sheet.addEventListener('pointerdown',e=>{if(sheet.scrollTop>0||e.target.closest('button'))return;y0=e.clientY;dy=0;sheet.style.transition='none'});
@@ -299,13 +346,12 @@ function start(V){
   open(`<div class="rs"><div class="rs-h"><h2>Done</h2><span class="rs-m"><span>${fmt(agT)}</span><span>${steps(acts)}</span></span></div>
   <ul class="rs-l">${R.map((r,i)=>`<li style="--i:${i}"><span class="rs-g">${icon(r[0])}</span><b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
   <div class="rs-a"><button class="btn pri" id="send">Send</button><button class="btn sec" id="later">Later</button></div></div>
-  <div class="sn"><div class="sn-g">${icon('check')}</div><h2>Sent</h2><p>to Lumière</p><div class="rs-a"><button class="btn pri" data-again>Run again</button><button class="btn sec" data-x>Close</button></div></div>`,'result');
-  $('#send').onclick=()=>{sheet.classList.add('sent');hap('ok');body.querySelector('[data-x]').focus({preventScroll:true})};
+  <div class="sn"><div class="sn-g">${icon('check')}</div><h2>Sent</h2><p>to Lumière</p><button class="btn sec wide" data-x>Close</button></div>`,'result');
+  $('#send').onclick=()=>{sheet.classList.add('sent');setState('sent');V.sent&&V.sent();hap('ok');body.querySelector('[data-x]').focus({preventScroll:true})};
   $('#later').onclick=close;body.querySelector('[data-x]').onclick=close;
-  body.querySelector('[data-again]').onclick=()=>{close();btn.onclick()};
  }
 }
-window.Alfred={icon,AG,PH,start};
+window.Alfred={icon,AG,PH,start,P};
 })();
 </script>
 <script>
@@ -349,6 +395,90 @@ window.V={
  clock(t){$('#clock').textContent=t},
  reset(){tok++;$('#rt')&&($('#rt').innerHTML='');$('#ev').innerHTML=''}
 };
+/* ---------- tabs: History, Agents, Limits ---------- */
+const TI={
+ live:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ agents:'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+ limits:'<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l3.5-4"/>',
+ route:'<path d="M6 19V9a3 3 0 0 1 3-3h9"/><path d="M15 3l3 3-3 3M6 19a2 2 0 1 0 0-.01"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'
+};
+const ti=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]}</svg>`;
+const icons=ks=>`<span class="ics">${ks.map(k=>`<i>${icon(k)}</i>`).join('')}</span>`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const HIST=[
+ {t:'Morning brief',ag:['alfred','mem'],d:'1m 52s',ago:'3h ago',s:'Done',steps:[['alfred','mem','Read yesterday'],['alfred',null,'Calendar: 3 meetings'],['alfred','owner','Brief delivered']],res:[['Meetings','3'],['Emails flagged','5']],out:'Delivered at 8:00 AM'},
+ {t:'Invoice for Kaizen',ag:['maestro','lucius'],d:'3m 10s',ago:'5h ago',s:'Sent',steps:[['maestro',null,'Invoice drafted'],['maestro','lucius','Check'],['lucius',null,'VAT line fixed'],['alfred','owner','Approved by you']],res:[['Invoice','€2,150']],out:'Sent after your approval'},
+ {t:'Fix site downtime',ag:['alfred','sid','lucius'],d:'12m 40s',ago:'Yesterday',s:'Done',steps:[['alfred','sid','Site is down'],['sid',null,'Cause: expired SSL'],['sid',null,'Certificate renewed'],['lucius',null,'Uptime check passed']],res:[['Downtime','9 min'],['Cause','Expired SSL']],out:'Site back online'},
+ {t:'Competitor research: dental clinics',ag:['scout','mem'],d:'8m 05s',ago:'Yesterday',s:'Done',steps:[['alfred','scout','Research'],['scout',null,'14 clinics analysed'],['scout','mem','Saved to notes']],res:[['Clinics','14'],['With online booking','5']],out:'Brief saved to Memory'},
+ {t:'Proposal: restaurant CRM',ag:['maestro','scout','lucius'],d:'6m 30s',ago:'2 days ago',s:'Waiting for you',steps:[['maestro','scout','Market check'],['maestro',null,'Proposal drafted'],['lucius',null,'Pricing verified']],res:[['Proposal','€8,900']],out:'Needs your approval to send'},
+ {t:'Weekly report',ag:['alfred','mem','lucius'],d:'4m 12s',ago:'2 days ago',s:'Sent',steps:[['alfred','mem','Collect the week'],['alfred',null,'Report drafted'],['lucius',null,'Numbers checked']],res:[['Tasks closed','23'],['Hours saved','11']],out:'Sent after your approval'},
+ {t:'Landing page fixes: Studio Nord',ag:['sid','lucius'],d:'9m 18s',ago:'3 days ago',s:'Done',steps:[['sid',null,'4 issues fixed'],['sid',null,'Tests 41/41'],['lucius',null,'Review passed']],res:[['Pull request','Merged'],['Tests','41/41']],out:'Live on the site'},
+ {t:'Follow-up emails: 4 leads',ag:['alfred','maestro'],d:'2m 44s',ago:'3 days ago',s:'Sent',steps:[['alfred','maestro','Draft follow-ups'],['maestro',null,'4 emails drafted']],res:[['Emails','4']],out:'Sent after your approval'},
+ {t:'Meeting notes: Vega Logistics',ag:['alfred','mem'],d:'1m 30s',ago:'4 days ago',s:'Done',steps:[['alfred',null,'Call transcribed'],['alfred','mem','Notes saved']],res:[['Action items','6']],out:'Saved to Memory'},
+ {t:'Price check: hosting plans',ag:['scout'],d:'5m 02s',ago:'5 days ago',s:'Done',steps:[['scout',null,'7 providers compared'],['scout','alfred','Cheapest fit found']],res:[['Saving','€18 / month']],out:'Report in Memory'}
+];
+const live={t:'Booking bot for Lumière',ag:['alfred','scout','maestro','sid','lucius'],d:'00:00',ago:'Now',s:'Running',steps:[],res:[],out:''};
+const SC={'Done':'ok','Sent':'snt','Waiting for you':'wt','Running':'rn'};
+function hist(){$('#hl').innerHTML=[live,...HIST].map((h,i)=>`<li><button class="hr" data-h="${i}"><span class="hr-m"><b>${esc(h.t)}</b><span class="hr-s">${icons(h.ag)}<span>${h.d}</span><span>${h.ago}</span></span></span><span class="chip ${SC[h.s]}">${h.s}</span></button></li>`).join('')}
+function detail(h){
+ const step=([a,b,t])=>`<li><span class="tl-i">${icon(a)}${b?`<span class="ar">→</span>${icon(b)}`:''}</span><p>${esc(t)}</p></li>`;
+ Alfred.open(`<div class="dt-h"><h3>${esc(h.t)}</h3><p><span class="chip ${SC[h.s]}">${h.s}</span><span>${h.d}</span><span>${h.ago}</span></p></div>
+ ${h.steps.length?`<ol class="tlv">${h.steps.slice(-8).map(step).join('')}</ol>`:''}
+ ${h.res.length?`<ul class="dt-r">${h.res.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul>`:''}
+ ${h.out?`<p class="dt-o">${esc(h.out)}</p>`:''}
+ <button class="btn sec wide" data-x>Close</button>`,'card');
+ document.querySelector('#sbody [data-x]').onclick=Alfred.close;
+}
+
+const META={alfred:['Plans and delegates','Claude Ultra',14],scout:['Web research','Gemini Deep Research',6],maestro:['Proposals and clients','Claude Ultra',4],
+ sid:['Code and prototypes','Claude Ultra',3],lucius:['Quality gate','Claude Ultra + Codex',9],mem:['Notes in Obsidian','Local vault',21]};
+const today={};
+function agents(){$('#al').innerHTML=Object.keys(META).map(k=>{const m=META[k],busy=$('#n-'+k).classList.contains('work');
+ return `<li><button class="ac" data-ag="${k}"><span class="ac-i">${icon(k)}</span><span class="ac-m"><b>${AG[k].n}</b><span>${m[0]}</span></span>
+ <span class="ac-r"><span class="chip ${busy?'rn':'idle'}">${busy?'Busy':'Idle'}</span><span>${m[2]+(today[k]||0)} today</span><span>${m[1]}</span></span></button></li>`}).join('')}
+const RULES=['Nothing leaves without your approval','No payments, ever','Secrets are never stored','/stop halts every agent'];
+
+const LIM={c5:38,cw:61,cx:44,gd:82,cr:6.40};let resetMin=134;
+function limits(){
+ const bar=(v,warn)=>`<span class="lb ${warn?'warn':''}"><i style="width:${Math.min(100,v)}%"></i></span>`;
+ const warn=LIM.gd>=80;
+ $('#lim').innerHTML=`<p class="lh ${warn?'warn':''}"><i></i>${warn?'1 limit near cap':'All limits healthy'}</p>
+ <div class="lc"><div class="lc-h"><b>Claude Ultra</b>${icons(['alfred','maestro','sid','lucius'])}</div>
+  <div class="lr"><span>5-hour window</span><span>${LIM.c5.toFixed(0)}%</span></div>${bar(LIM.c5)}
+  <div class="lr"><span>Weekly</span><span>${LIM.cw.toFixed(0)}%</span></div>${bar(LIM.cw)}
+  <p class="lf">Resets in ${resetMin/60|0}h ${String(resetMin%60).padStart(2,'0')}m</p></div>
+ <div class="lc"><div class="lc-h"><b>ChatGPT Pro</b>${icons(['lucius'])}</div>
+  <div class="lr"><span>Codex reviews, weekly</span><span>${LIM.cx.toFixed(0)}%</span></div>${bar(LIM.cx)}</div>
+ <div class="lc"><div class="lc-h"><b>Google AI Pro</b>${icons(['scout'])}</div>
+  <div class="lr"><span>Deep Research, weekly</span><span>${LIM.gd.toFixed(0)}%</span></div>${bar(LIM.gd,LIM.gd>=80)}
+  <div class="lr"><span>Voice API credits</span><span>$${LIM.cr.toFixed(2)} left</span></div>${bar(LIM.cr*10)}</div>
+ <div class="lc row"><span class="ac-i">${ti('route')}</span><p>Tasks go to the plan with the most quota left</p></div>`;
+}
+setInterval(()=>{resetMin=Math.max(1,resetMin-1);if(tab==='limits')limits()},60000);
+
+/* hook into the live task */
+const _log=V.log,_fin=V.finished,_sent=V.sent;
+V.log=e=>{_log(e);live.steps.push([e.a,Array.isArray(e.b)?e.b[0]:e.b,e.txt]);today[e.a]=(today[e.a]||0)+(e.b?1:0);
+ if(['alfred','maestro','sid','lucius'].includes(e.a)){LIM.c5+=.35;LIM.cw+=.06}
+ if(e.a==='scout')LIM.gd=Math.min(95,LIM.gd+.4);if(e.a==='lucius')LIM.cx+=.5;if(e.a==='owner')LIM.cr-=.04;
+ if(tab==='limits')limits();if(tab==='history')hist()};
+V.finished=(d,n)=>{_fin&&_fin(d,n);live.s='Waiting for you';live.d=d;
+ live.res=[['Proposal','€6,400'],['Prototype','24/24 tests'],['Brief','212 reviews'],['Call','Fri 2:00 PM']];live.out='Needs your approval to send';if(tab==='history')hist()};
+V.sent=()=>{_sent&&_sent();live.s='Sent';live.ago='Just now';live.out='Sent to Lumière after your approval';if(tab==='history')hist()};
+const _clock=V.clock;V.clock=t=>{_clock(t);if(live.s==='Running')live.d=t};
+
+let tab='live';
+function show(t){tab=t;document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.tab!==t);
+ document.querySelectorAll('.tb button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ if(t==='live')draw();if(t==='history')hist();if(t==='agents')agents();if(t==='limits')limits();Alfred.hap&&Alfred.hap('sel')}
+$('#tb').innerHTML=[['live','Live'],['history','History'],['agents','Agents'],['limits','Limits']].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k==='live'}"><span class="tbi">${ti(k)}${k==='live'?'<i class="dot"></i>':''}</span>${l}</button>`).join('');
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+$('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;detail(i?HIST[i-1]:live)};
+$('#rl').innerHTML=RULES.map(r=>`<li><span class="ac-i sm">${ti('lock')}</span>${r}</li>`).join('');
+setInterval(()=>{if(tab==='agents')agents()},2000);
 Alfred.start(V);
 })();
 </script>
